@@ -6,9 +6,10 @@ see them on a dashboard with charts and a map, and export them to Excel.
 
 | | |
 |---|---|
-| **Website** | `<<fill in: the website address>>` |
+| **Website** | https://child-labour-system.vercel.app/login` |
 | **Your login** | Your email address and the password you were given. Change it the first time (below). |
-| **Looked after by** | `<<fill in: name and how to reach them>>` |
+| **Ready User for you** | Email - sihon.sultana@gmail.com, Password - admin@1234 |
+| **Looked after by** | Wasi Uddin - wasiuddinbhuyian71@gmail.com |
 
 Only people with a login can see anything. The site does not appear in search engines.
 
@@ -65,15 +66,15 @@ Two things to keep in mind when reading it:
 
 Every Sunday the whole database is copied, locked with a passphrase, and saved in a private
 place on GitHub. The last 12 are kept (about three months). The passphrase is kept in a password
-manager by `<<fill in: who>>`. **Without it the backups cannot be opened, and nobody can recover
+manager by **Wasi**. **Without it the backups cannot be opened, and nobody can recover
 it**, so make sure at least two people have it.
 
-A backup is only worth having if it can be restored. `<<fill in: who>>` can check that at any
-time by running **restore-test** (instructions are in the private operations repository).
+A backup is only worth having if it can be restored. **Wasi** can check that at any
+time by running **restore-test**.
 
 ## If something goes wrong
 
-- **The site will not load, or shows an error.** Message `<<fill in: who>>`. The usual cause is
+- **The site will not load, or shows an error.** Message **Wasi**. The usual cause is
   that the hosting company has retired an old version of something the site is built on, which is
   quick to fix.
 - **You cannot sign in.** Check the email address, and try again carefully. If it still fails,
