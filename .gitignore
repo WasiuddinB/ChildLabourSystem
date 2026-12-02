@@ -39,3 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# allow the committed env template (the rule above ignores every .env*)
+!.env.example
+
+# REAL CASE DATA. Contains children's names, addresses and guardians' phone
+# numbers. Never commit. It only needs to be run once in the Supabase SQL editor.
+/db/0002_data.sql
+*.xlsx

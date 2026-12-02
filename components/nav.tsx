@@ -1,0 +1,62 @@
+'use client'
+
+import Link from 'next/link'
+import { usePathname, useRouter } from 'next/navigation'
+import { createClient } from '@/lib/supabase/client'
+import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
+
+const links = [
+  { href: '/', label: 'Dashboard' },
+  { href: '/cases', label: 'Cases' },
+  { href: '/cases/new', label: 'Add case' },
+]
+
+// "Cases" must not light up on /cases/new, and "Dashboard" only on exactly "/".
+function isActive(pathname: string, href: string) {
+  if (href === '/') return pathname === '/'
+  if (href === '/cases') {
+    return pathname === '/cases' || (pathname.startsWith('/cases/') && pathname !== '/cases/new')
+  }
+  return pathname === href
+}
+
+export function Nav() {
+  const pathname = usePathname()
+  const router = useRouter()
+
+  async function signOut() {
+    await createClient().auth.signOut()
+    router.replace('/login')
+    router.refresh()
+  }
+
+  return (
+    <header className="border-b bg-card">
+      <nav className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-1 gap-y-2 px-4 py-2 sm:px-6">
+        <span className="mr-4 text-sm font-semibold">Case Repository</span>
+        {links.map(({ href, label }) => (
+          <Link
+            key={href}
+            href={href}
+            aria-current={isActive(pathname, href) ? 'page' : undefined}
+            className={cn(
+              'rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground',
+              isActive(pathname, href) && 'bg-muted font-medium text-foreground'
+            )}
+          >
+            {label}
+          </Link>
+        ))}
+        <Button
+          variant="ghost"
+          size="sm"
+          className="ml-auto"
+          onClick={signOut}
+        >
+          Sign out
+        </Button>
+      </nav>
+    </header>
+  )
+}
