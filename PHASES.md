@@ -6,27 +6,25 @@ Source of truth for scope is [BUILD.md](BUILD.md). This file tracks progress.
 |---|---|---|---|
 | 1 | Foundation + auth (Next, shadcn, Supabase clients, login, nav, route guard) | 1–2 | **Done, verified** |
 | 2 | Cases list: table, search, filter bar, CSV export | 3–4 | **Done, verified** |
-| 3 | Case detail + add/edit form with children block | 5–6 | **Code done.** Waiting on your browser check (below) |
-| 4 | `lib/aggregate.ts`, summary cards, charts 1–5 | 7–8 | Not started |
-| 5 | District map, heat map (chart 6), captions, empty states, mobile check | 9–10 | Not started |
+| 3 | Case detail + add/edit form with children block | 5–6 | **Done, verified** |
+| 4 | `lib/aggregate.ts`, summary cards, charts 1–5 (with captions and table views) | 7–8 | **Code done.** Waiting on your browser check (below) |
+| 5 | District map + ranked district list, heat map (chart 6), polish (empty states, mobile) | 9–10 | Not started |
 | 6 | Deploy, keepalive + backup workflows, restore test, `HANDOVER.md` | 11–13 | Not started |
 
-## Phase 3: what to check in the browser
+## Phase 4: what to check in the browser
 
-Run `npm run dev` and sign in. Steps 3–8 use a throwaway test case, so your real data is never edited.
+Run `npm run dev`, sign in, open **Dashboard**. Nothing here edits data.
 
-1. **Cases**, click SL 1 (Liton Machineries): details, 2 children, fine shows *Unknown*. Open **Original spreadsheet text** (collapsed by default) and check it matches the spreadsheet.
-2. **Add case**, leave everything blank, **Save case**: district, court and year are highlighted and the message names them.
-3. Fill district, court, year (say 2026), establishment `TEST CASE - delete me`. Pick sector *Manufacturing*: the sub-sector list shows only manufacturing sub-sectors. Change the sector: the sub-sector resets.
-4. **Add child** twice. Give one an age of `200`: you get an age error. Fix it, fill in names, **Save case**: you land on the detail page with both children.
-5. **Cases** shows 84 cases; the test case has no SL number (shows a dash).
-6. Open the test case, **Edit**: change status, remove one child, add another, save. The detail page shows the changes. Click **Add case** again: the form is empty.
-7. Open the test case, **Delete**, confirm: you return to the list, which shows 83 again.
-8. Open SL 77, **Edit**, then **Cancel** (no changes saved). The sub-sector shows *Hotel and Restaurant (other sector)*, see the data issue below.
-9. Phone width: the form stacks to one column and the children table scrolls sideways.
-10. **Sign out**, then sign back in.
+1. The six cards read: **83** total (17 with unknown status), **25** ongoing, **41** disposed, **68.3%** fine rate (28 of 41), **74** children (recorded for 54 of 83 cases), **314,000** total fines (across 28 cases). These are the numbers BUILD.md section 2 gives from the spreadsheet.
+2. Five charts: cases per year (2017 to 2026), status and fine outcome by year, cases by district, cases by sub-sector, children by age group. Each has a one-sentence caption under its title.
+3. Hover a chart: you get a tooltip with the number first. On the stacked chart it lists every segment and a total.
+4. Click **Table** on any chart: the same numbers as a table. The district table lists all 18 districts (the chart shows the top 15).
+5. Change a filter (for example District = **Tangail**): the cards, every chart and every caption update at once, and nothing reloads. Tangail should show 17 cases and "All 17 cases are in Tangail". Browser dev tools, Network tab: no requests fire when you change a filter.
+6. Pick a filter that matches nothing (Year from = 2026 plus Status = Disposed plus District = Tangail): you see "No cases match these filters" and the fine rate shows a dash.
+7. **Unknown** always shows as its own gray bar: "Unknown status" at the base of the stacked chart, "Not recorded" in the sub-sector list, "Unknown" age group.
+8. Phone width: filters and cards sit in two columns, charts fit, district and sub-sector names sit above their bars.
 
-Not in the form (kept as imported, never overwritten by saves): SL number, the original spreadsheet text, and the hazard note.
+Chart colors are CSS variables in `app/globals.css` (`--viz-*`), validated for color-blind safety. The app has no dark mode switch yet; the dark values are ready for when it does.
 
 ## Phase 1: what you do (Supabase side) — done
 

@@ -117,6 +117,42 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+/*
+  Chart colors. Every value here was run through the dataviz palette validator:
+  categorical slots 1-3 (+ a neutral gray for "unknown") pass the adjacent-pair
+  colorblind and normal-vision gates in both modes, and the blue age ramp passes
+  the ordinal checks. Charts reference these roles, never raw hex.
+  Orange and aqua sit below 3:1 on white, which is why every chart also has a
+  legend and a Chart/Table toggle (the table is the relief channel).
+*/
+:root {
+  --viz-1: #257de0; /* blue: the one color for single-series charts */
+  --viz-2: #f47230; /* orange */
+  --viz-3: #00b894; /* aqua */
+  --viz-unknown: #8a8a8a; /* neutral gray: "unknown" / "not recorded", always its own mark */
+  --viz-age-1: #84b9f3; /* ordinal blue ramp: youngest -> oldest age band */
+  --viz-age-2: #519ced;
+  --viz-age-3: #257de0;
+  --viz-age-4: #1b64be;
+  --viz-grid: #e7e7e7;
+  --viz-axis: #c2c2c2;
+  --viz-text: #666666;
+}
+
+.dark {
+  --viz-1: #338ced;
+  --viz-2: #e76624;
+  --viz-3: #00a888;
+  --viz-unknown: #8a8a8a;
+  --viz-age-1: #1757ac; /* on dark the ramp flips: older = lighter */
+  --viz-age-2: #2370cd;
+  --viz-age-3: #338ced;
+  --viz-age-4: #6aabf1;
+  --viz-grid: #303030;
+  --viz-axis: #474747;
+  --viz-text: #9c9c9c;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
