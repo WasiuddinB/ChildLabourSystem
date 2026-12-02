@@ -1,33 +1,36 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import Link from 'next/link'
 import { AgeGroupChart } from '@/components/charts/age-group-chart'
 import { CasesPerYearChart } from '@/components/charts/cases-per-year-chart'
 import { ChartCard } from '@/components/charts/chart-card'
+import { DistrictSectorHeatmap } from '@/components/charts/district-sector-heatmap'
 import { RankedBarList } from '@/components/charts/ranked-bar-list'
 import { STATUS_COLORS, StatusByYearChart } from '@/components/charts/status-by-year-chart'
 import { FilterBar } from '@/components/filter-bar'
+import { DistrictMapCard } from '@/components/map/district-map-card'
 import { ErrorMessage, Loading } from '@/components/status-message'
 import { SummaryCards } from '@/components/summary-cards'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import {
   STATUS_SERIES,
-  TOP_DISTRICTS,
   captionAges,
   captionDistricts,
+  captionHeatMap,
   captionStatus,
   captionSubSectors,
   captionYears,
-  casesByDistrict,
   casesBySubSector,
   casesPerYear,
   childrenByAgeGroup,
   childrenOfCases,
+  districtBySector,
   statusByYear,
   summarize,
   type ChildRow,
 } from '@/lib/aggregate'
-import { applyFilters, emptyFilters, type CaseRow } from '@/lib/filters'
+import { ALL, applyFilters, emptyFilters, type CaseRow } from '@/lib/filters'
 import { useCases } from '@/lib/use-cases'
 import { useChildren } from '@/lib/use-children'
 
@@ -49,27 +52,47 @@ export function Dashboard() {
     const filtered = applyFilters(allCases, filters)
     // Children have no sector or district of their own: they follow their case.
     const kids = childrenOfCases(allChildren, filtered)
+    // The map and its list ignore the district filter, so picking a district keeps
+    // every other district visible and the pick can be undone from the map.
+    const forMap = applyFilters(allCases, { ...filters, district: ALL })
     return {
       filtered,
+      forMap,
       summary: summarize(filtered, kids),
       perYear: casesPerYear(filtered),
       status: statusByYear(filtered),
-      districts: casesByDistrict(filtered),
       subSectors: casesBySubSector(filtered),
       ages: childrenByAgeGroup(kids),
+      heatMap: districtBySector(filtered),
       captions: {
         years: captionYears(filtered),
         status: captionStatus(filtered),
-        districts: captionDistricts(filtered),
+        districts: captionDistricts(forMap),
         subSectors: captionSubSectors(filtered),
         ages: captionAges(kids),
+        heatMap: captionHeatMap(filtered),
       },
     }
   }, [allCases, allChildren, filters])
 
+  // Clicking a district on the map or in the list toggles the district filter.
+  const selectDistrict = (districtId: string) =>
+    setFilters((f) => ({ ...f, district: f.district === districtId ? ALL : districtId }))
+
   if (cases.status === 'loading' || children.status === 'loading') return <Loading what="dashboard" />
   if (cases.status === 'error') return <ErrorMessage>Could not load cases: {cases.message}</ErrorMessage>
   if (children.status === 'error') return <ErrorMessage>Could not load children: {children.message}</ErrorMessage>
+
+  if (allCases.length === 0) {
+    return (
+      <div className="space-y-3 rounded-lg border p-8 text-center text-sm text-muted-foreground">
+        <p>There are no cases yet. The dashboard fills in as cases are added.</p>
+        <Link href="/cases/new" className={buttonVariants({ size: 'sm' })}>
+          Add the first case
+        </Link>
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-6">
@@ -120,17 +143,13 @@ export function Dashboard() {
             <StatusByYearChart data={data.status} />
           </ChartCard>
 
-          <ChartCard
-            title="Cases by district"
+          <DistrictMapCard
+            className="lg:col-span-2"
+            cases={data.forMap}
             caption={data.captions.districts}
-            columns={[
-              { header: 'District', cell: (r) => r.name },
-              { header: 'Cases', cell: (r) => n(r.value), numeric: true },
-            ]}
-            rows={data.districts}
-          >
-            <RankedBarList data={data.districts.slice(0, TOP_DISTRICTS)} />
-          </ChartCard>
+            selectedId={filters.district}
+            onSelect={selectDistrict}
+          />
 
           <ChartCard
             title="Cases by sub-sector"
@@ -154,6 +173,10 @@ export function Dashboard() {
             rows={data.ages}
           >
             <AgeGroupChart data={data.ages} />
+          </ChartCard>
+
+          <ChartCard className="lg:col-span-2" title="Cases by district and sector" caption={data.captions.heatMap}>
+            <DistrictSectorHeatmap data={data.heatMap} />
           </ChartCard>
         </div>
       )}

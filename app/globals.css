@@ -137,6 +137,20 @@
   --viz-grid: #e7e7e7;
   --viz-axis: #c2c2c2;
   --viz-text: #666666;
+  /* Sequential blue for the map and heat map: low -> high, plus the label ink that
+     reads best on each step. Starts at step 250 so "1 case" stays visible and is
+     clearly different from "no cases" (--viz-none). Passes the ordinal checks. */
+  --viz-seq-1: #84b9f3;
+  --viz-seq-2: #519ced;
+  --viz-seq-3: #257de0;
+  --viz-seq-4: #1b64be;
+  --viz-seq-5: #0e3d7e;
+  --viz-seq-ink-1: #0b0b0b;
+  --viz-seq-ink-2: #0b0b0b;
+  --viz-seq-ink-3: #0b0b0b;
+  --viz-seq-ink-4: #ffffff;
+  --viz-seq-ink-5: #ffffff;
+  --viz-none: #e7e7e7; /* districts with no cases */
 }
 
 .dark {
@@ -151,6 +165,18 @@
   --viz-grid: #303030;
   --viz-axis: #474747;
   --viz-text: #9c9c9c;
+  /* On dark the ramp flips: high values are the lightest. */
+  --viz-seq-1: #1757ac;
+  --viz-seq-2: #2370cd;
+  --viz-seq-3: #338ced;
+  --viz-seq-4: #6aabf1;
+  --viz-seq-5: #9dc8f7;
+  --viz-seq-ink-1: #ffffff;
+  --viz-seq-ink-2: #ffffff;
+  --viz-seq-ink-3: #0b0b0b;
+  --viz-seq-ink-4: #0b0b0b;
+  --viz-seq-ink-5: #0b0b0b;
+  --viz-none: #303030;
 }
 
 @layer base {

@@ -23,15 +23,39 @@ type Props<T> = {
   caption: string
   /** Names the series when a chart has more than one. */
   legend?: { label: string; color: string }[]
-  /** Every chart has a table twin, so no value is only reachable by hovering or by color. */
-  columns: TableColumn<T>[]
-  rows: T[]
+  /**
+   * The table twin. Every chart has one, so no value is only reachable by hovering
+   * or by color. A chart that already is a table (the heat map) leaves these out
+   * and the card shows no Chart/Table toggle.
+   */
+  columns?: TableColumn<T>[]
+  rows?: T[]
+  className?: string
   children: React.ReactNode
 }
 
-export function ChartCard<T>({ title, caption, legend, columns, rows, children }: Props<T>) {
+export function ChartCard<T>({ title, caption, legend, columns, rows, className, children }: Props<T>) {
+  const body = (
+    <>
+      {legend && <ChartLegend items={legend} />}
+      {children}
+    </>
+  )
+
+  if (!columns || !rows) {
+    return (
+      <Card className={className}>
+        <CardHeader>
+          <CardTitle>{title}</CardTitle>
+          <CardDescription>{caption}</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">{body}</CardContent>
+      </Card>
+    )
+  }
+
   return (
-    <Card>
+    <Card className={className}>
       <Tabs defaultValue="chart" className="gap-4">
         <CardHeader>
           <CardTitle>{title}</CardTitle>
@@ -45,8 +69,7 @@ export function ChartCard<T>({ title, caption, legend, columns, rows, children }
         </CardHeader>
         <CardContent>
           <TabsContent value="chart" className="space-y-3">
-            {legend && <ChartLegend items={legend} />}
-            {children}
+            {body}
           </TabsContent>
           <TabsContent value="table">
             <div className="max-h-80 overflow-y-auto rounded-md border">

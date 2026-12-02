@@ -106,21 +106,36 @@ export function captionYears(cases: CaseRow[]): string {
   return `${plural(total, 'case')} between ${first} and ${last}. ${most}`
 }
 
-// ---------- chart 2: cases by district ----------
+// ---------- chart 2: cases by district (the map and the ranked list beside it) ----------
 
-export const TOP_DISTRICTS = 15
+export const BANGLADESH_DISTRICTS = 64
 
-export function casesByDistrict(cases: CaseRow[]): Count[] {
-  return countBy(cases, (c) => c.district ?? NOT_RECORDED)
+export type DistrictCount = {
+  districtId: number
+  /** The spelling the map shapes carry (districts.geo_key). */
+  geoKey: string
+  name: string
+  value: number
+}
+
+/** Cases per district, largest first. Districts with no cases are not listed. */
+export function casesByDistrict(cases: CaseRow[]): DistrictCount[] {
+  const byId = new Map<number, DistrictCount>()
+  for (const c of cases) {
+    if (c.district_id === null) continue
+    const row = byId.get(c.district_id)
+    if (row) row.value += 1
+    else byId.set(c.district_id, { districtId: c.district_id, geoKey: c.geo_key ?? '', name: c.district ?? NOT_RECORDED, value: 1 })
+  }
+  return [...byId.values()].sort((a, b) => b.value - a.value || a.name.localeCompare(b.name))
 }
 
 export function captionDistricts(cases: CaseRow[]): string {
   const rows = casesByDistrict(cases)
   if (rows.length === 0) return 'No cases to show.'
   const [top] = rows
-  const shown = rows.length > TOP_DISTRICTS ? ` Showing the top ${TOP_DISTRICTS} of ${rows.length}.` : ''
   if (rows.length === 1) return `${allCases(top.value)} in ${top.name}.`
-  return `${top.name} has the most cases (${top.value} of ${cases.length}). ${plural(rows.length, 'district')} have at least one case.${shown}`
+  return `${top.name} has the most cases (${top.value} of ${cases.length}). ${rows.length} of ${BANGLADESH_DISTRICTS} districts have at least one case.`
 }
 
 // ---------- chart 3: cases by sub-sector ----------
@@ -210,4 +225,66 @@ export function captionStatus(cases: CaseRow[]): string {
   const unknown = s.unknownStatus > 0 ? ` ${plural(s.unknownStatus, 'case')} ${s.unknownStatus === 1 ? 'has' : 'have'} an unknown status.` : ''
   if (s.disposed === 0) return `No case is disposed yet.${unknown}`
   return `Of ${plural(s.disposed, 'disposed case')}, ${s.disposedWithFine} (${pct(s.disposedWithFine, s.disposed)}) carried a fine.${unknown}`
+}
+
+// ---------- chart 6: district x sector heat map ----------
+
+export type HeatMap = {
+  /** Sector names, busiest first, with "Not recorded" always last. */
+  columns: string[]
+  /** Districts, busiest first. counts[i] belongs to columns[i]. */
+  rows: { district: string; total: number; counts: number[] }[]
+  /** The largest single cell, which sets the top of the color scale. */
+  max: number
+}
+
+export function districtBySector(cases: CaseRow[]): HeatMap {
+  const sectorOf = (c: CaseRow) => c.sector ?? NOT_RECORDED
+  const columnTotals = new Map<string, number>()
+  const byDistrict = new Map<string, Map<string, number>>()
+
+  for (const c of cases) {
+    const district = c.district ?? NOT_RECORDED
+    const sector = sectorOf(c)
+    columnTotals.set(sector, (columnTotals.get(sector) ?? 0) + 1)
+    const row = byDistrict.get(district) ?? new Map<string, number>()
+    row.set(sector, (row.get(sector) ?? 0) + 1)
+    byDistrict.set(district, row)
+  }
+
+  const columns = [...columnTotals.keys()].sort(
+    (a, b) =>
+      Number(a === NOT_RECORDED) - Number(b === NOT_RECORDED) ||
+      columnTotals.get(b)! - columnTotals.get(a)! ||
+      a.localeCompare(b)
+  )
+
+  const rows = [...byDistrict.entries()]
+    .map(([district, counts]) => {
+      const cells = columns.map((sector) => counts.get(sector) ?? 0)
+      return { district, total: cells.reduce((a, b) => a + b, 0), counts: cells }
+    })
+    .sort((a, b) => b.total - a.total || a.district.localeCompare(b.district))
+
+  return { columns, rows, max: Math.max(0, ...rows.flatMap((r) => r.counts)) }
+}
+
+export function captionHeatMap(cases: CaseRow[]): string {
+  const map = districtBySector(cases)
+  if (cases.length === 0) return 'No cases to show.'
+
+  // The most common pairing among cases whose sector is recorded.
+  let best: { district: string; sector: string; value: number } | null = null
+  for (const row of map.rows) {
+    for (let i = 0; i < map.columns.length; i++) {
+      if (map.columns[i] !== NOT_RECORDED && row.counts[i] > (best?.value ?? 0)) {
+        best = { district: row.district, sector: map.columns[i], value: row.counts[i] }
+      }
+    }
+  }
+
+  const missing = cases.filter((c) => c.sector === null).length
+  const gap = missing > 0 ? ` ${plural(missing, 'case')} ${missing === 1 ? 'has' : 'have'} no sector recorded.` : ''
+  if (!best) return 'No sector is recorded for these cases.'
+  return `The most common pairing is ${best.sector} in ${best.district} (${best.value} of ${cases.length} cases).${gap}`
 }

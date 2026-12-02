@@ -7,22 +7,27 @@ Source of truth for scope is [BUILD.md](BUILD.md). This file tracks progress.
 | 1 | Foundation + auth (Next, shadcn, Supabase clients, login, nav, route guard) | 1–2 | **Done, verified** |
 | 2 | Cases list: table, search, filter bar, CSV export | 3–4 | **Done, verified** |
 | 3 | Case detail + add/edit form with children block | 5–6 | **Done, verified** |
-| 4 | `lib/aggregate.ts`, summary cards, charts 1–5 (with captions and table views) | 7–8 | **Code done.** Waiting on your browser check (below) |
-| 5 | District map + ranked district list, heat map (chart 6), polish (empty states, mobile) | 9–10 | Not started |
+| 4 | `lib/aggregate.ts`, summary cards, charts 1–5 (with captions and table views) | 7–8 | **Done, verified** |
+| 5 | District map + clickable ranked list, heat map (chart 6), polish (empty states, mobile) | 9–10 | **Code done.** Waiting on your browser check (below) |
 | 6 | Deploy, keepalive + backup workflows, restore test, `HANDOVER.md` | 11–13 | Not started |
 
-## Phase 4: what to check in the browser
+## Phase 5: what to check in the browser
 
 Run `npm run dev`, sign in, open **Dashboard**. Nothing here edits data.
 
-1. The six cards read: **83** total (17 with unknown status), **25** ongoing, **41** disposed, **68.3%** fine rate (28 of 41), **74** children (recorded for 54 of 83 cases), **314,000** total fines (across 28 cases). These are the numbers BUILD.md section 2 gives from the spreadsheet.
-2. Five charts: cases per year (2017 to 2026), status and fine outcome by year, cases by district, cases by sub-sector, children by age group. Each has a one-sentence caption under its title.
-3. Hover a chart: you get a tooltip with the number first. On the stacked chart it lists every segment and a total.
-4. Click **Table** on any chart: the same numbers as a table. The district table lists all 18 districts (the chart shows the top 15).
-5. Change a filter (for example District = **Tangail**): the cards, every chart and every caption update at once, and nothing reloads. Tangail should show 17 cases and "All 17 cases are in Tangail". Browser dev tools, Network tab: no requests fire when you change a filter.
-6. Pick a filter that matches nothing (Year from = 2026 plus Status = Disposed plus District = Tangail): you see "No cases match these filters" and the fine rate shows a dash.
-7. **Unknown** always shows as its own gray bar: "Unknown status" at the base of the stacked chart, "Not recorded" in the sub-sector list, "Unknown" age group.
-8. Phone width: filters and cards sit in two columns, charts fit, district and sub-sector names sit above their bars.
+1. **Cases by district** is now a map with a ranked list beside it. It replaces the Phase 4 district bar chart (the list does the same job, shows all 18 districts, and is clickable). The map shows Bangladesh with **Tangail darkest**, Feni and Chattogram next, and the other 46 districts in plain gray. The caption reads "Tangail has the most cases (17 of 83). 18 of 64 districts have at least one case."
+2. Hover a district on the map: its name and case count. Hover a gray one: "No cases". Names are the modern spellings (Chattogram, Barishal), not the map file's old ones.
+3. **Click Tangail** on the map: the whole page filters to it (cards, charts, heat map, captions), the map outlines it, the list highlights it, and a line says "Showing Tangail only". The District dropdown at the top also says Tangail. Click it again: back to all 83.
+4. Click a district in the **list** instead: same effect. Click a different district: it switches straight over.
+5. Keyboard: press Tab until a district is outlined on the map, then Enter or Space.
+6. **Cases by district and sector** at the bottom: districts down the side, sectors across, shaded by number of cases. Tangail and Manufacturing is darkest (10). Blank means none. Click **Table**: there is none on this card, because the heat map already is a table.
+7. Under the map: credit line "Boundaries: ... geoBoundaries (CC BY 3.0 IGO)". Keep it.
+8. Phone width: the map sits above the list, and the heat map scrolls sideways inside its card (it says so).
+9. Make the filters match nothing: "No cases match these filters" with a Clear button. (An empty database instead says "There are no cases yet" with an Add button.)
+
+## Boundary data (the map)
+
+`public/data/bd-districts.geo.json` is built from the geoBoundaries "gbOpen" Bangladesh ADM2 file (64 districts). The underlying data is from the Bangladesh Bureau of Statistics and OCHA, via the Humanitarian Data Exchange, licensed **CC BY 3.0 IGO** (credit required, shown under the map). `scripts/build-districts-geojson.mjs` documents the exact source URL and rebuilds the file: it renames the shapes to match `districts.geo_key`, rounds coordinates, and fixes ring direction for d3. All 64 shapes were checked against the 64 `geo_key` values in the database. If a district ever fails to match, the map card says how many cases it could not place instead of leaving it blank.
 
 Chart colors are CSS variables in `app/globals.css` (`--viz-*`), validated for color-blind safety. The app has no dark mode switch yet; the dark values are ready for when it does.
 
