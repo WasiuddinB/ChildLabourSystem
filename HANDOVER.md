@@ -6,7 +6,7 @@ see them on a dashboard with charts and a map, and export them to Excel.
 
 | | |
 |---|---|
-| **Website** | https://child-labour-system.vercel.app/login` |
+| **Website** | https://child-labour-system.vercel.app/login |
 | **Your login** | Your email address and the password you were given. Change it the first time (below). |
 | **Ready User for you** | Email - sihon.sultana@gmail.com, Password - admin@1234 |
 | **Looked after by** | Wasi Uddin - wasiuddinbhuyian71@gmail.com |
@@ -81,23 +81,3 @@ time by running **restore-test**.
   ask for a password reset.
 - **Something looks wrong in a case.** Open the case and read **Original spreadsheet text**, then
   fix it with **Edit**.
-
-## Looking after it
-
-This needs about ten minutes of attention a year, usually when a hosting provider retires an old
-version of something. It is not zero, but it is close.
-
----
-
-### For whoever looks after the site
-
-- Accounts: Supabase, Authentication, Users. **Add user**, tick *Auto Confirm*, and give a
-  temporary password. A person's profile is created automatically; to make someone an admin run
-  `update profiles set is_admin = true where id = (select id from auth.users where email = '...');`
-- Resetting a forgotten password: delete the user and add them again with the same email.
-  (Their profile is re-created, so re-apply admin if they had it. No cases are lost.)
-- The website's code is in a public repository. It contains no case data and no passwords.
-  Before committing anything, run `npm run check:privacy`.
-- Sign-ups are switched off in Supabase, so no one can create their own account. Keep it that way.
-- The weekly backup, the keep-awake ping and the restore test live in a **separate private**
-  repository. Its README lists the four secrets and how to restore.
