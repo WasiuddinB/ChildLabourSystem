@@ -47,3 +47,6 @@ next-env.d.ts
 # numbers. Never commit. It only needs to be run once in the Supabase SQL editor.
 /db/0002_data.sql
 *.xlsx
+
+# Supabase CLI scratch files (created by `npm run types`; they hold the project ref)
+/supabase/.temp/

@@ -8,22 +8,86 @@ Source of truth for scope is [BUILD.md](BUILD.md). This file tracks progress.
 | 2 | Cases list: table, search, filter bar, CSV export | 3–4 | **Done, verified** |
 | 3 | Case detail + add/edit form with children block | 5–6 | **Done, verified** |
 | 4 | `lib/aggregate.ts`, summary cards, charts 1–5 (with captions and table views) | 7–8 | **Done, verified** |
-| 5 | District map + clickable ranked list, heat map (chart 6), polish (empty states, mobile) | 9–10 | **Code done.** Waiting on your browser check (below) |
-| 6 | Deploy, keepalive + backup workflows, restore test, `HANDOVER.md` | 11–13 | Not started |
+| 5 | District map + clickable ranked list, heat map (chart 6), polish (empty states, mobile) | 9–10 | **Done, verified** |
+| 6 | Deploy, keepalive + backup workflows, restore test, `HANDOVER.md` | 11–13 | **Code done.** Everything below is yours to do, in order |
 
-## Phase 5: what to check in the browser
+## Phase 6: deploy and hand over
 
-Run `npm run dev`, sign in, open **Dashboard**. Nothing here edits data.
+The repo stays **public** (Vercel's free plan needs that for your setup). That is safe as long as
+the data and the backups stay out of it, which is what the steps below arrange.
 
-1. **Cases by district** is now a map with a ranked list beside it. It replaces the Phase 4 district bar chart (the list does the same job, shows all 18 districts, and is clickable). The map shows Bangladesh with **Tangail darkest**, Feni and Chattogram next, and the other 46 districts in plain gray. The caption reads "Tangail has the most cases (17 of 83). 18 of 64 districts have at least one case."
-2. Hover a district on the map: its name and case count. Hover a gray one: "No cases". Names are the modern spellings (Chattogram, Barishal), not the map file's old ones.
-3. **Click Tangail** on the map: the whole page filters to it (cards, charts, heat map, captions), the map outlines it, the list highlights it, and a line says "Showing Tangail only". The District dropdown at the top also says Tangail. Click it again: back to all 83.
-4. Click a district in the **list** instead: same effect. Click a different district: it switches straight over.
-5. Keyboard: press Tab until a district is outlined on the map, then Enter or Space.
-6. **Cases by district and sector** at the bottom: districts down the side, sectors across, shaded by number of cases. Tangail and Manufacturing is darkest (10). Blank means none. Click **Table**: there is none on this card, because the heat map already is a table.
-7. Under the map: credit line "Boundaries: ... geoBoundaries (CC BY 3.0 IGO)". Keep it.
-8. Phone width: the map sits above the list, and the heat map scrolls sideways inside its card (it says so).
-9. Make the filters match nothing: "No cases match these filters" with a Clear button. (An empty database instead says "There are no cases yet" with an Add button.)
+### A. Tidy the code repo, then commit and push
+
+1. Stop tracking the Supabase CLI's scratch folder (it was committed by accident; it is now ignored):
+   `git rm -r --cached supabase/.temp`
+2. `npm run check:privacy`. It must print **Clean**.
+3. Commit and push.
+
+### B. A decision about the git history (not urgent)
+
+Two of my earlier checklist edits used real example values from the data: a labour inspector's
+name fragment (in the Phase 2 commit) and a workshop's name (in the Phase 3 commit). Both are
+gone from the current files but still readable in the public history. No children's data, phone
+numbers or secrets are in it (checked, every commit). Your options:
+
+- **Leave it.** The exposure is a business name and an inspector's name next to "SL 1".
+- **Rewrite history and force-push** to remove them. Possible, but it changes every commit id,
+  breaks other people's clones, and GitHub may keep the old commits viewable by direct link for a
+  while. Worth it only if naming that business or person publicly is a real problem for you.
+
+### C. The private operations repo (backups and keep-alive)
+
+The folder `e:\WasiB\clr-ops` is ready to push. Its README lists everything.
+
+1. On GitHub: **New repository**, name `clr-ops`, **Private**, no README, no .gitignore.
+2. In PowerShell:
+   ```
+   cd e:\WasiB\clr-ops
+   git init -b main
+   git add -A
+   git commit -m "Operations: keepalive, backup, restore test"
+   git remote add origin https://github.com/<your-username>/clr-ops.git
+   git push -u origin main
+   ```
+3. In that repo, Settings, Secrets and variables, Actions: add `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
+   `SUPABASE_DB_URL` (Supabase, Connect, **Session pooler** URI) and `BACKUP_PASSPHRASE`
+   (`openssl rand -base64 36` in Git Bash). **Save the passphrase in your password manager now.**
+4. Actions tab: run **keepalive**, then **backup**, then **restore-test**, each with *Run workflow*.
+   All three should go green. The restore-test summary should say 64 districts and your case
+   count, and end with `RESTORE TEST PASSED`.
+
+I could not run these workflows myself, so the first run is their real test. If one fails, open
+the run, copy the red step's text and send it to me.
+
+### D. Deploy on Vercel
+
+1. vercel.com, sign in with GitHub, **Add New, Project**, import this repository.
+2. Framework: Next.js (detected). Leave the build settings alone.
+3. **Environment Variables**: add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   (the same two values as in `.env.local`), for Production, Preview and Development.
+4. **Deploy**. `package.json` asks for Node 24. If Vercel says that version is not available,
+   pick the newest one it offers under Project Settings, Build and Deployment, Node.js Version,
+   and change `engines` in `package.json` to match.
+5. Supabase, Authentication, URL Configuration: set **Site URL** to the Vercel address.
+6. Check on the live site:
+   - Logged out, `/` and `/cases` send you to the login page.
+   - Sign in: the dashboard shows 83 cases, and the map draws.
+   - **Change password** works (try it on a test account).
+   - Add a case, then delete it.
+
+Vercel's free plan is for non-commercial use and has one member per account. Check that its
+terms fit this project.
+
+### E. Hand over (BUILD.md section 13)
+
+1. Fill in the `<<...>>` blanks in `HANDOVER.md` (site address, who looks after it) and commit.
+2. Create her account: Supabase, Authentication, Users, **Add user**, tick *Auto Confirm*. She
+   changes the password at first login.
+3. So nothing depends on you: invite her as **Owner** in the Supabase organization; transfer or
+   share the two GitHub repos; keep a copy of `BACKUP_PASSPHRASE` with her as well. Vercel's free
+   plan cannot add a second member, so either keep the deployment under your account, or have
+   her import the repo into her own Vercel account (and then delete yours).
+4. Tell her plainly: it needs about ten minutes of attention a year.
 
 ## Boundary data (the map)
 
@@ -33,7 +97,7 @@ Chart colors are CSS variables in `app/globals.css` (`--viz-*`), validated for c
 
 ## Phase 1: what you do (Supabase side) — done
 
-1. **Make the GitHub repo private** (Settings, General, Danger Zone, Change visibility). It was public when checked.
+1. ~~Make the GitHub repo private.~~ Decision: it stays public, so keep real data out of it (see Phase 6, and `npm run check:privacy`).
 2. supabase.com: **New project**, region **Singapore**. Save the DB password in a password manager.
 3. SQL Editor: paste and run `db/0001_schema.sql`, then `db/0002_data.sql`. Table Editor should show 83 rows in `cases`.
 4. Authentication, Providers, Email: **turn off new-user sign-ups**.

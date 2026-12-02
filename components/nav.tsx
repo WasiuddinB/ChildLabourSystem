@@ -50,14 +50,21 @@ export function Nav() {
             {label}
           </Link>
         ))}
-        <Button
-          variant="ghost"
-          size="sm"
-          className="ml-auto"
-          onClick={signOut}
-        >
-          Sign out
-        </Button>
+        <div className="ml-auto flex items-center gap-1">
+          <Link
+            href="/account"
+            aria-current={pathname === '/account' ? 'page' : undefined}
+            className={cn(
+              'rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground',
+              pathname === '/account' && 'bg-muted font-medium text-foreground'
+            )}
+          >
+            Change password
+          </Link>
+          <Button variant="ghost" size="sm" onClick={signOut}>
+            Sign out
+          </Button>
+        </div>
       </nav>
     </header>
   )
