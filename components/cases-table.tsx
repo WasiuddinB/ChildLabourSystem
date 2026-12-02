@@ -2,8 +2,8 @@
 
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
+import { NatureBadge, StatusBadge } from '@/components/case-badges'
 import { FilterBar } from '@/components/filter-bar'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   Table,
@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/table'
 import { downloadCsv, toCsv, type CsvColumn } from '@/lib/csv'
 import { applyFilters, emptyFilters, type CaseRow } from '@/lib/filters'
+import { formatFine } from '@/lib/format'
 import { useCases } from '@/lib/use-cases'
 
 const NO_ROWS: CaseRow[] = []
@@ -41,13 +42,6 @@ const exportColumns: CsvColumn<CaseRow>[] = [
   { header: 'Rehabilitation note', value: (r) => r.rehab_note },
   { header: 'Children', value: (r) => r.child_count },
 ]
-
-function fineText(r: CaseRow) {
-  if (r.fine_amount !== null) return r.fine_amount.toLocaleString('en-US')
-  return r.fine_unknown ? 'Unknown' : '—'
-}
-
-const label = (s: string | null) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '—')
 
 export function CasesTable() {
   const data = useCases()
@@ -125,33 +119,13 @@ export function CasesTable() {
                   </TableCell>
                   <TableCell className="min-w-36 whitespace-normal">{r.sub_sector ?? '—'}</TableCell>
                   <TableCell>
-                    <Badge
-                      variant={
-                        r.nature === 'hazardous'
-                          ? 'destructive'
-                          : r.nature === 'general'
-                            ? 'secondary'
-                            : 'outline'
-                      }
-                    >
-                      {label(r.nature)}
-                    </Badge>
+                    <NatureBadge nature={r.nature} />
                   </TableCell>
                   <TableCell>
-                    <Badge
-                      variant={
-                        r.status === 'ongoing'
-                          ? 'default'
-                          : r.status === 'disposed'
-                            ? 'secondary'
-                            : 'outline'
-                      }
-                    >
-                      {label(r.status)}
-                    </Badge>
+                    <StatusBadge status={r.status} />
                   </TableCell>
                   <TableCell className="text-right">{r.child_count ?? 0}</TableCell>
-                  <TableCell className="text-right">{fineText(r)}</TableCell>
+                  <TableCell className="text-right">{formatFine(r)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

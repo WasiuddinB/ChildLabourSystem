@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -23,12 +23,14 @@ function isActive(pathname: string, href: string) {
 
 export function Nav() {
   const pathname = usePathname()
-  const router = useRouter()
 
   async function signOut() {
     await createClient().auth.signOut()
-    router.replace('/login')
-    router.refresh()
+    // A full page load, not router.replace: Next keeps recently visited pages
+    // mounted, and this clears every bit of the signed-out user's client state
+    // (recommended in Next's "Preserving UI state" guide).
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.href = '/login'
   }
 
   return (

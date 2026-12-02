@@ -1,0 +1,161 @@
+'use client'
+
+import Link from 'next/link'
+import { NatureBadge, StatusBadge } from '@/components/case-badges'
+import { DeleteCaseDialog } from '@/components/delete-case-dialog'
+import { CaseNotFound, ErrorMessage, Loading } from '@/components/status-message'
+import { buttonVariants } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import { sortChildren } from '@/lib/case-form'
+import { formatDate, formatFine, labelText } from '@/lib/format'
+import { useCase } from '@/lib/use-case'
+
+function Detail({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className="text-sm whitespace-pre-line">{children || '—'}</dd>
+    </div>
+  )
+}
+
+export function CaseDetail({ id }: { id: string }) {
+  const { state } = useCase(id)
+
+  if (state.status === 'loading') return <Loading what="case" />
+  if (state.status === 'error') return <ErrorMessage>Could not load the case: {state.message}</ErrorMessage>
+  if (state.status === 'notfound') return <CaseNotFound />
+
+  const c = state.data
+  const children = sortChildren(c.children)
+  const hasOriginalText = Boolean(c.stage_raw) || children.some((ch) => ch.raw_child || ch.raw_family)
+
+  return (
+    <div className="space-y-6">
+      <Link href="/cases" className="text-sm text-muted-foreground hover:text-foreground">
+        ← Back to cases
+      </Link>
+
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 space-y-1">
+          <h1 className="text-xl font-semibold">{c.establishment || `Case ${c.sl_no ?? ''}`}</h1>
+          <p className="text-sm text-muted-foreground">
+            {[c.sl_no !== null && `SL ${c.sl_no}`, c.case_year, c.districts?.name].filter(Boolean).join(' · ')}
+          </p>
+          <div className="flex gap-2">
+            <NatureBadge nature={c.nature} />
+            <StatusBadge status={c.status} />
+          </div>
+        </div>
+        <div className="flex gap-2">
+          <Link href={`/cases/${id}/edit`} className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+            Edit
+          </Link>
+          <DeleteCaseDialog caseId={id} childCount={children.length} />
+        </div>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Case details</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+            <Detail label="District">{c.districts?.name}</Detail>
+            <Detail label="Court">{c.courts?.name}</Detail>
+            <Detail label="Case year">{c.case_year}</Detail>
+            <Detail label="Case number">{c.case_number}</Detail>
+            <Detail label="Complainant">{c.complainant}</Detail>
+            <Detail label="Accused">{c.accused}</Detail>
+            <Detail label="Sector">{c.sectors?.name}</Detail>
+            <Detail label="Sub-sector">{c.sub_sectors?.name}</Detail>
+            <Detail label="Date of notice">{formatDate(c.date_of_notice)}</Detail>
+            <Detail label="Nature">
+              {labelText(c.nature)}
+              {c.hazard_note ? ` (${c.hazard_note})` : ''}
+            </Detail>
+            <Detail label="Status">{labelText(c.status)}</Detail>
+            <Detail label="Disposal date">{formatDate(c.disposal_date)}</Detail>
+            <Detail label="Fine (BDT)">{formatFine(c)}</Detail>
+            <div className="sm:col-span-2 lg:col-span-3">
+              <Detail label="Outcome note">{c.outcome_note}</Detail>
+            </div>
+            <div className="sm:col-span-2 lg:col-span-3">
+              <Detail label="Rehabilitation note">{c.rehab_note}</Detail>
+            </div>
+          </dl>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Children ({children.length})</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {children.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No children recorded for this case.</p>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Name</TableHead>
+                  <TableHead>Age</TableHead>
+                  <TableHead>Gender</TableHead>
+                  <TableHead>Address</TableHead>
+                  <TableHead>Guardian</TableHead>
+                  <TableHead>Relation</TableHead>
+                  <TableHead>Occupation</TableHead>
+                  <TableHead>Phone</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {children.map((ch) => (
+                  <TableRow key={ch.id}>
+                    <TableCell className="whitespace-normal">{ch.name ?? '—'}</TableCell>
+                    <TableCell>{ch.age ?? '—'}</TableCell>
+                    <TableCell>{labelText(ch.gender)}</TableCell>
+                    <TableCell className="min-w-40 whitespace-normal">{ch.address ?? '—'}</TableCell>
+                    <TableCell className="whitespace-normal">{ch.guardian_name ?? '—'}</TableCell>
+                    <TableCell>{labelText(ch.guardian_relation)}</TableCell>
+                    <TableCell className="whitespace-normal">{ch.guardian_occupation ?? '—'}</TableCell>
+                    <TableCell>{ch.guardian_phone ?? '—'}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+
+      {hasOriginalText && (
+        <details className="rounded-lg border p-4">
+          <summary className="cursor-pointer text-sm font-medium">Original spreadsheet text</summary>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Exactly as it appeared in the spreadsheet, before it was split into fields. Use it to check
+            anything that looks wrong above.
+          </p>
+          <dl className="mt-4 space-y-4">
+            {c.stage_raw && <Detail label="Status / stage">{c.stage_raw}</Detail>}
+            {children.map((ch, i) =>
+              ch.raw_child || ch.raw_family ? (
+                <div key={ch.id} className="space-y-2 border-t pt-4">
+                  <p className="text-xs font-medium">Child {i + 1}</p>
+                  {ch.raw_child && <Detail label="Child">{ch.raw_child}</Detail>}
+                  {ch.raw_family && <Detail label="Family">{ch.raw_family}</Detail>}
+                </div>
+              ) : null
+            )}
+          </dl>
+        </details>
+      )}
+    </div>
+  )
+}

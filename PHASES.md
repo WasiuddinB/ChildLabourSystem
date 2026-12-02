@@ -5,24 +5,28 @@ Source of truth for scope is [BUILD.md](BUILD.md). This file tracks progress.
 | # | Phase | BUILD.md days | Status |
 |---|---|---|---|
 | 1 | Foundation + auth (Next, shadcn, Supabase clients, login, nav, route guard) | 1–2 | **Done, verified** |
-| 2 | Cases list: table, search, filter bar, CSV export | 3–4 | **Code done.** Waiting on your browser check (below) |
-| 3 | Case detail + add/edit form with children block | 5–6 | Not started |
+| 2 | Cases list: table, search, filter bar, CSV export | 3–4 | **Done, verified** |
+| 3 | Case detail + add/edit form with children block | 5–6 | **Code done.** Waiting on your browser check (below) |
 | 4 | `lib/aggregate.ts`, summary cards, charts 1–5 | 7–8 | Not started |
 | 5 | District map, heat map (chart 6), captions, empty states, mobile check | 9–10 | Not started |
 | 6 | Deploy, keepalive + backup workflows, restore test, `HANDOVER.md` | 11–13 | Not started |
 
-## Phase 2: what to check in the browser
+## Phase 3: what to check in the browser
 
-Run `npm run dev`, sign in, open **Cases**.
+Run `npm run dev` and sign in. Steps 3–8 use a throwaway test case, so your real data is never edited.
 
-1. The table shows **83 cases**, "Showing 83 of 83 cases".
-2. Search `bakery` narrows the list. Search `ARZINA` (a complainant, upper case) finds SL 1.
-3. District = **Tangail** gives 17 cases. Year from 2023 + nature = Hazardous gives a short list. **Clear filters** resets everything.
-4. Sector dropdown has a **Not recorded** option (SL 63 and 72 have no sector).
-5. Pick something that matches nothing: you see "No cases match these filters".
-6. **Export to CSV** with a filter on, open the file in Excel: only the filtered rows, one row per case, multi-line establishment names stay in one cell.
-7. Clicking an establishment opens a placeholder page (the real detail page is phase 3).
-8. Resize to phone width: filters stack, the table scrolls sideways.
+1. **Cases**, click SL 1 (Liton Machineries): details, 2 children, fine shows *Unknown*. Open **Original spreadsheet text** (collapsed by default) and check it matches the spreadsheet.
+2. **Add case**, leave everything blank, **Save case**: district, court and year are highlighted and the message names them.
+3. Fill district, court, year (say 2026), establishment `TEST CASE - delete me`. Pick sector *Manufacturing*: the sub-sector list shows only manufacturing sub-sectors. Change the sector: the sub-sector resets.
+4. **Add child** twice. Give one an age of `200`: you get an age error. Fix it, fill in names, **Save case**: you land on the detail page with both children.
+5. **Cases** shows 84 cases; the test case has no SL number (shows a dash).
+6. Open the test case, **Edit**: change status, remove one child, add another, save. The detail page shows the changes. Click **Add case** again: the form is empty.
+7. Open the test case, **Delete**, confirm: you return to the list, which shows 83 again.
+8. Open SL 77, **Edit**, then **Cancel** (no changes saved). The sub-sector shows *Hotel and Restaurant (other sector)*, see the data issue below.
+9. Phone width: the form stacks to one column and the children table scrolls sideways.
+10. **Sign out**, then sign back in.
+
+Not in the form (kept as imported, never overwritten by saves): SL number, the original spreadsheet text, and the hazard note.
 
 ## Phase 1: what you do (Supabase side) — done
 
@@ -44,6 +48,7 @@ Nothing is lost (original text is kept in the `*_raw` columns), but worth a look
 - SL 87: notice date is `2035-09-03`, probably 2025.
 - SL 73: notice date `2016-02-28` on a 2026 case, probably 2026.
 - SL 64: status is *ongoing* but `disposal_date` holds the next hearing date (2026-11-15).
+- SL 77 and 78 (Chattogram hotels): sector is *Services* but sub-sector is *Hotel and Restaurant*, which belongs to *Accommodation and Food Services*. The sector chart and the district x sector heat map will count them under Services. Fix with the Edit form: choose the sector first, then the sub-sector.
 - SL 86: `outcome_note` is the truncated fragment `the owner/defendant)`.
 - Guardian fields were mis-split for a few children: SL 16 (3 rows), 63, 64 have father and mother names run together; SL 85 and 87 have `(WRONG INFORMATION GIVEN)` as the guardian name; SL 46's first child name includes "13 years 7 months".
 - `courts`, `sectors`, `sub_sectors` were inserted with explicit ids, so their id sequences still start at 1. Only matters if admin-editable lists are added later.
