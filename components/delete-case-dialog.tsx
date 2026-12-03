@@ -70,7 +70,13 @@ export function DeleteCaseDialog({
           <DialogClose asChild>
             <Button variant="outline">Cancel</Button>
           </DialogClose>
-          <Button variant="destructive" onClick={onDelete} disabled={pending}>
+          {/* The one irreversible button is solid red, so it cannot be mistaken for the soft Delete that opened this. */}
+          <Button
+            variant="destructive"
+            className="bg-destructive text-white hover:bg-destructive/90"
+            onClick={onDelete}
+            disabled={pending}
+          >
             {pending ? 'Deleting…' : 'Delete case'}
           </Button>
         </DialogFooter>

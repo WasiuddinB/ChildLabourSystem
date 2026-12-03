@@ -33,7 +33,7 @@ export function ChildrenFields({ rows, errors, onChange, onAdd, onRemove }: Prop
       {rows.map((c, i) => {
         const id = (field: string) => `child-${c.key}-${field}`
         return (
-          <fieldset key={c.key} className="space-y-3 rounded-lg border p-4">
+          <fieldset key={c.key} className="panel space-y-3 p-4">
             <div className="flex items-center justify-between gap-3">
               <legend className="text-sm font-medium">Child {i + 1}</legend>
               <Button

@@ -2,10 +2,12 @@
 
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
+import { InboxIcon, SearchXIcon } from 'lucide-react'
 import { CaseCardList } from '@/components/case-card-list'
 import { NatureBadge, StatusBadge } from '@/components/case-badges'
 import { FilterBar } from '@/components/filter-bar'
-import { Button } from '@/components/ui/button'
+import { EmptyState, LoadError, Loading } from '@/components/status-message'
+import { Button, buttonVariants } from '@/components/ui/button'
 import {
   Table,
   TableBody,
@@ -16,7 +18,7 @@ import {
 } from '@/components/ui/table'
 import { downloadCsv, toCsv, type CsvColumn } from '@/lib/csv'
 import { applyFilters, emptyFilters, type CaseRow } from '@/lib/filters'
-import { formatFine } from '@/lib/format'
+import { EMPTY_MARK, formatCount, formatFine } from '@/lib/format'
 import { useCases } from '@/lib/use-cases'
 
 const NO_ROWS: CaseRow[] = []
@@ -51,16 +53,8 @@ export function CasesTable() {
   const rows = data.status === 'ready' ? data.rows : NO_ROWS
   const filtered = useMemo(() => applyFilters(rows, filters), [rows, filters])
 
-  if (data.status === 'loading') {
-    return <p className="text-sm text-muted-foreground">Loading cases…</p>
-  }
-  if (data.status === 'error') {
-    return (
-      <p role="alert" className="text-sm text-destructive">
-        Could not load cases: {data.message}
-      </p>
-    )
-  }
+  if (data.status === 'loading') return <Loading what="cases" />
+  if (data.status === 'error') return <LoadError>Could not load cases: {data.message}</LoadError>
 
   function exportCsv() {
     // en-CA formats the local date as YYYY-MM-DD.
@@ -74,7 +68,7 @@ export function CasesTable() {
 
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground" aria-live="polite">
-          Showing {filtered.length} of {rows.length} cases
+          Showing {formatCount(filtered.length)} of {formatCount(rows.length)} cases
         </p>
         <Button variant="outline" size="sm" onClick={exportCsv} disabled={filtered.length === 0}>
           Export to CSV
@@ -84,12 +78,30 @@ export function CasesTable() {
       {/* Below 768px the cases are cards, because ten columns do not fit a phone; from 768px up, the table. */}
       {filtered.length > 0 && <CaseCardList rows={filtered} />}
 
-      {filtered.length === 0 ? (
-        <div className="rounded-lg border p-8 text-center text-sm text-muted-foreground">
+      {rows.length === 0 ? (
+        <EmptyState
+          icon={InboxIcon}
+          action={
+            <Link href="/cases/new" className={buttonVariants({ size: 'sm' })}>
+              Add the first case
+            </Link>
+          }
+        >
+          There are no cases yet.
+        </EmptyState>
+      ) : filtered.length === 0 ? (
+        <EmptyState
+          icon={SearchXIcon}
+          action={
+            <Button variant="outline" size="sm" onClick={() => setFilters(emptyFilters)}>
+              Clear filters
+            </Button>
+          }
+        >
           No cases match these filters.
-        </div>
+        </EmptyState>
       ) : (
-        <div className="hidden rounded-lg border md:block">
+        <div className="panel hidden overflow-hidden md:block">
           <Table>
             <TableHeader>
               <TableRow>
@@ -108,8 +120,8 @@ export function CasesTable() {
             <TableBody>
               {filtered.map((r) => (
                 <TableRow key={r.id ?? `sl-${r.sl_no}`}>
-                  <TableCell>{r.sl_no ?? '—'}</TableCell>
-                  <TableCell>{r.case_year ?? '—'}</TableCell>
+                  <TableCell className="tabular-nums">{r.sl_no ?? EMPTY_MARK}</TableCell>
+                  <TableCell className="tabular-nums">{r.case_year ?? EMPTY_MARK}</TableCell>
                   <TableCell>{r.district}</TableCell>
                   <TableCell className="min-w-40 whitespace-normal">{r.court}</TableCell>
                   <TableCell className="min-w-56 whitespace-normal">
@@ -121,15 +133,15 @@ export function CasesTable() {
                       r.establishment
                     )}
                   </TableCell>
-                  <TableCell className="min-w-36 whitespace-normal">{r.sub_sector ?? '—'}</TableCell>
+                  <TableCell className="min-w-36 whitespace-normal">{r.sub_sector ?? EMPTY_MARK}</TableCell>
                   <TableCell>
                     <NatureBadge nature={r.nature} />
                   </TableCell>
                   <TableCell>
                     <StatusBadge status={r.status} />
                   </TableCell>
-                  <TableCell className="text-right">{r.child_count ?? 0}</TableCell>
-                  <TableCell className="text-right">{formatFine(r)}</TableCell>
+                  <TableCell className="text-right tabular-nums">{formatCount(r.child_count ?? 0)}</TableCell>
+                  <TableCell className="text-right tabular-nums">{formatFine(r)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

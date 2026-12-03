@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
+import { InboxIcon, SearchXIcon } from 'lucide-react'
 import { AgeGroupChart } from '@/components/charts/age-group-chart'
 import { CasesPerYearChart } from '@/components/charts/cases-per-year-chart'
 import { ChartCard } from '@/components/charts/chart-card'
@@ -10,7 +11,7 @@ import { RankedBarList } from '@/components/charts/ranked-bar-list'
 import { STATUS_COLORS, StatusByYearChart } from '@/components/charts/status-by-year-chart'
 import { FilterBar } from '@/components/filter-bar'
 import { DistrictMapCard } from '@/components/map/district-map-card'
-import { ErrorMessage, Loading } from '@/components/status-message'
+import { EmptyState, LoadError, Loading } from '@/components/status-message'
 import { SummaryCards } from '@/components/summary-cards'
 import { Button, buttonVariants } from '@/components/ui/button'
 import {
@@ -31,12 +32,12 @@ import {
   type ChildRow,
 } from '@/lib/aggregate'
 import { ALL, applyFilters, emptyFilters, type CaseRow } from '@/lib/filters'
+import { formatCount as n } from '@/lib/format'
 import { useCases } from '@/lib/use-cases'
 import { useChildren } from '@/lib/use-children'
 
 const NO_CASES: CaseRow[] = []
 const NO_CHILDREN: ChildRow[] = []
-const n = (value: number) => value.toLocaleString('en-US')
 
 // Both tables are fetched once. After that, every number and chart on this page is
 // a pure function of (rows, filters), so changing a filter never touches the network.
@@ -80,17 +81,21 @@ export function Dashboard() {
     setFilters((f) => ({ ...f, district: f.district === districtId ? ALL : districtId }))
 
   if (cases.status === 'loading' || children.status === 'loading') return <Loading what="dashboard" />
-  if (cases.status === 'error') return <ErrorMessage>Could not load cases: {cases.message}</ErrorMessage>
-  if (children.status === 'error') return <ErrorMessage>Could not load children: {children.message}</ErrorMessage>
+  if (cases.status === 'error') return <LoadError>Could not load cases: {cases.message}</LoadError>
+  if (children.status === 'error') return <LoadError>Could not load children: {children.message}</LoadError>
 
   if (allCases.length === 0) {
     return (
-      <div className="space-y-3 rounded-lg border p-8 text-center text-sm text-muted-foreground">
-        <p>There are no cases yet. The dashboard fills in as cases are added.</p>
-        <Link href="/cases/new" className={buttonVariants({ size: 'sm' })}>
-          Add the first case
-        </Link>
-      </div>
+      <EmptyState
+        icon={InboxIcon}
+        action={
+          <Link href="/cases/new" className={buttonVariants({ size: 'sm' })}>
+            Add the first case
+          </Link>
+        }
+      >
+        There are no cases yet. The dashboard fills in as cases are added.
+      </EmptyState>
     )
   }
 
@@ -106,12 +111,16 @@ export function Dashboard() {
       <SummaryCards summary={data.summary} />
 
       {data.filtered.length === 0 ? (
-        <div className="space-y-3 rounded-lg border p-8 text-center text-sm text-muted-foreground">
-          <p>No cases match these filters.</p>
-          <Button variant="outline" size="sm" onClick={() => setFilters(emptyFilters)}>
-            Clear filters
-          </Button>
-        </div>
+        <EmptyState
+          icon={SearchXIcon}
+          action={
+            <Button variant="outline" size="sm" onClick={() => setFilters(emptyFilters)}>
+              Clear filters
+            </Button>
+          }
+        >
+          No cases match these filters.
+        </EmptyState>
       ) : (
         <div className="grid items-start gap-4 lg:grid-cols-2">
           <ChartCard

@@ -1,6 +1,7 @@
 import { Suspense } from 'react'
 import type { Metadata } from 'next'
 import { CaseDetail } from '@/components/case-detail'
+import { Loading } from '@/components/status-message'
 
 export const metadata: Metadata = { title: 'Case' }
 
@@ -8,7 +9,7 @@ export const metadata: Metadata = { title: 'Case' }
 // Suspense boundary. The case itself is fetched in the browser.
 export default function CaseDetailPage({ params }: PageProps<'/cases/[id]'>) {
   return (
-    <Suspense fallback={<p className="text-sm text-muted-foreground">Loading…</p>}>
+    <Suspense fallback={<Loading what="case" />}>
       <Detail params={params} />
     </Suspense>
   )

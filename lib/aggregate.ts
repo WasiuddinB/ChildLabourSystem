@@ -1,5 +1,6 @@
 import type { Database } from '@/lib/types'
 import type { CaseRow } from '@/lib/filters'
+import { formatCount } from '@/lib/format'
 
 // Everything the dashboard shows is a pure function of the rows it is given.
 // Filtering happens first (lib/filters.ts), then these functions turn the
@@ -14,9 +15,9 @@ export const NOT_RECORDED = 'Not recorded'
 // ---------- helpers ----------
 
 const plural = (n: number, word: string) =>
-  `${n.toLocaleString('en-US')} ${n === 1 ? word : word === 'child' ? 'children' : `${word}s`}`
+  `${formatCount(n)} ${n === 1 ? word : word === 'child' ? 'children' : `${word}s`}`
 export const pct = (part: number, whole: number) => `${((part / whole) * 100).toFixed(1)}%`
-const allCases = (n: number) => (n === 1 ? 'The only case is' : `All ${n.toLocaleString('en-US')} cases are`)
+const allCases = (n: number) => (n === 1 ? 'The only case is' : `All ${formatCount(n)} cases are`)
 
 /** A fine counts when an amount above zero is recorded. */
 const hasFine = (c: CaseRow) => c.fine_amount !== null && c.fine_amount > 0
@@ -103,7 +104,9 @@ export function captionYears(cases: CaseRow[]): string {
   const last = points[points.length - 1].year
   const ties = points.filter((p) => p.cases === peak.cases).length
   const most =
-    ties > 1 ? `${ties} years tie for the most (${peak.cases} each).` : `${peak.year} has the most (${peak.cases}).`
+    ties > 1
+      ? `${ties} years tie for the most (${formatCount(peak.cases)} each).`
+      : `${peak.year} has the most (${formatCount(peak.cases)}).`
   return `${plural(total, 'case')} between ${first} and ${last}. ${most}`
 }
 
@@ -136,7 +139,7 @@ export function captionDistricts(cases: CaseRow[]): string {
   if (rows.length === 0) return 'No cases to show.'
   const [top] = rows
   if (rows.length === 1) return `${allCases(top.value)} in ${top.name}.`
-  return `${top.name} has the most cases (${top.value} of ${cases.length}). ${rows.length} of ${BANGLADESH_DISTRICTS} districts have at least one case.`
+  return `${top.name} has the most cases (${formatCount(top.value)} of ${formatCount(cases.length)}). ${rows.length} of ${BANGLADESH_DISTRICTS} districts have at least one case.`
 }
 
 // ---------- chart 3: cases by sub-sector ----------
@@ -153,7 +156,7 @@ export function captionSubSectors(cases: CaseRow[]): string {
   const gap = missing > 0 ? ` ${plural(missing, 'case')} ${missing === 1 ? 'has' : 'have'} no sub-sector recorded.` : ''
   if (recorded.length === 0) return `No sub-sector is recorded for these cases.`
   const [top] = recorded
-  return `${top.name} is the most common sub-sector (${top.value} of ${cases.length}).${gap}`
+  return `${top.name} is the most common sub-sector (${formatCount(top.value)} of ${formatCount(cases.length)}).${gap}`
 }
 
 // ---------- chart 4: children by age group ----------
@@ -187,7 +190,7 @@ export function captionAges(children: ChildRow[]): string {
   const unknown = bars.find((b) => b.key === 'unknown')?.value ?? 0
   const gap = unknown > 0 ? ` ${plural(unknown, 'child')} ${unknown === 1 ? 'has' : 'have'} no recorded age.` : ''
   if (top.value === 0) return `No child has a recorded age.${gap}`
-  return `Most children are aged ${top.label} (${top.value} of ${children.length}).${gap}`
+  return `Most children are aged ${top.label} (${formatCount(top.value)} of ${formatCount(children.length)}).${gap}`
 }
 
 // ---------- chart 5: case status and fine outcome, by year ----------
@@ -225,7 +228,7 @@ export function captionStatus(cases: CaseRow[]): string {
   if (s.totalCases === 0) return 'No cases to show.'
   const unknown = s.unknownStatus > 0 ? ` ${plural(s.unknownStatus, 'case')} ${s.unknownStatus === 1 ? 'has' : 'have'} an unknown status.` : ''
   if (s.disposed === 0) return `No case is disposed yet.${unknown}`
-  return `Of ${plural(s.disposed, 'disposed case')}, ${s.disposedWithFine} (${pct(s.disposedWithFine, s.disposed)}) carried a fine.${unknown}`
+  return `Of ${plural(s.disposed, 'disposed case')}, ${formatCount(s.disposedWithFine)} (${pct(s.disposedWithFine, s.disposed)}) carried a fine.${unknown}`
 }
 
 // ---------- chart 6: district x sector heat map ----------
@@ -287,5 +290,5 @@ export function captionHeatMap(cases: CaseRow[]): string {
   const missing = cases.filter((c) => c.sector === null).length
   const gap = missing > 0 ? ` ${plural(missing, 'case')} ${missing === 1 ? 'has' : 'have'} no sector recorded.` : ''
   if (!best) return 'No sector is recorded for these cases.'
-  return `The most common pairing is ${best.sector} in ${best.district} (${best.value} of ${cases.length} cases).${gap}`
+  return `The most common pairing is ${best.sector} in ${best.district} (${formatCount(best.value)} of ${formatCount(cases.length)} cases).${gap}`
 }

@@ -1,4 +1,5 @@
 import type { TooltipContentProps } from 'recharts'
+import { formatCount } from '@/lib/format'
 
 type Item = { name?: unknown; dataKey?: unknown; value?: unknown; color?: string; payload?: unknown }
 
@@ -26,21 +27,21 @@ export function ChartTooltip({ active, payload, label, valueName, colorFor, stac
   if (stacked) rows = [...rows].reverse()
 
   return (
-    <div className="min-w-36 rounded-lg border bg-popover px-3 py-2 text-popover-foreground shadow-md">
+    <div className="min-w-36 rounded-lg bg-popover px-3 py-2 text-popover-foreground shadow-md ring-1 ring-foreground/10">
       {label !== undefined && <p className="mb-1 text-xs text-muted-foreground">{label}</p>}
       <ul className="space-y-1">
         {rows.map((r) => (
           <li key={r.name} className="flex items-center gap-2 text-sm">
             {/* A short stroke keys the series (a filled box would be heavier than the label it serves). */}
             <span className="h-0.5 w-3 shrink-0 rounded" style={{ backgroundColor: r.color }} />
-            <span className="font-semibold">{r.value.toLocaleString('en-US')}</span>
+            <span className="font-semibold">{formatCount(r.value)}</span>
             <span className="text-muted-foreground">{r.name}</span>
           </li>
         ))}
       </ul>
       {stacked && rows.length > 1 && (
         <p className="mt-1.5 flex gap-2 border-t pt-1.5 text-sm">
-          <span className="ml-5 font-semibold">{total.toLocaleString('en-US')}</span>
+          <span className="ml-5 font-semibold">{formatCount(total)}</span>
           <span className="text-muted-foreground">Total</span>
         </p>
       )}

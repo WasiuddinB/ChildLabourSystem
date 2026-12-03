@@ -4,8 +4,10 @@ import { useMemo } from 'react'
 import { ChartCard } from '@/components/charts/chart-card'
 import { RankedBarList } from '@/components/charts/ranked-bar-list'
 import { BangladeshMap } from '@/components/map/bangladesh-map'
+import { Skeleton } from '@/components/ui/skeleton'
 import { casesByDistrict } from '@/lib/aggregate'
 import type { CaseRow } from '@/lib/filters'
+import { formatCount } from '@/lib/format'
 import { useDistrictGeo } from '@/lib/use-district-geo'
 import { useDistricts } from '@/lib/use-districts'
 
@@ -19,7 +21,7 @@ type Props = {
 }
 
 const placeholder =
-  'flex aspect-[42/52] items-center justify-center rounded-lg bg-muted/40 p-4 text-center text-sm text-muted-foreground'
+  'flex aspect-[42/52] items-center justify-center rounded-md bg-muted/40 p-4 text-center text-sm text-muted-foreground'
 
 // Chart 2: where the cases are. The map shows the pattern, but only 18 of 64
 // districts have any cases, so the ranked list beside it carries the numbers.
@@ -33,6 +35,8 @@ export function DistrictMapCard({ cases, caption, selectedId, onSelect, classNam
 
   const selectedName =
     districts.status === 'ready' ? districts.districts.find((d) => String(d.id) === selectedId)?.name : undefined
+
+  const mapError = geo.status === 'error' ? geo.message : districts.status === 'error' ? districts.message : null
 
   // A district whose spelling has no shape on the map would otherwise just stay blank.
   const unplaced =
@@ -49,7 +53,7 @@ export function DistrictMapCard({ cases, caption, selectedId, onSelect, classNam
       caption={caption}
       columns={[
         { header: 'District', cell: (r) => r.name },
-        { header: 'Cases', cell: (r) => r.value.toLocaleString('en-US'), numeric: true },
+        { header: 'Cases', cell: (r) => formatCount(r.value), numeric: true },
       ]}
       rows={rows}
     >
@@ -68,13 +72,12 @@ export function DistrictMapCard({ cases, caption, selectedId, onSelect, classNam
             selectedId={selectedId}
             onSelect={onSelect}
           />
+        ) : mapError !== null ? (
+          <div className={placeholder}>The map could not be loaded ({mapError}). The list still works.</div>
         ) : (
-          <div className={placeholder}>
-            {geo.status === 'error'
-              ? `The map could not be loaded (${geo.message}). The list still works.`
-              : districts.status === 'error'
-                ? `The map could not be loaded (${districts.message}). The list still works.`
-                : 'Loading map…'}
+          <div role="status">
+            <span className="sr-only">Loading the map…</span>
+            <Skeleton className="aspect-[42/52]" />
           </div>
         )}
 

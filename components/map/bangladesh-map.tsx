@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { geoMercator, geoPath } from 'd3-geo'
 import type { DistrictCount } from '@/lib/aggregate'
+import { formatCount } from '@/lib/format'
 import { bucketLabel, fillVar, sequentialBuckets } from '@/lib/sequential'
 import type { DistrictGeo } from '@/lib/use-district-geo'
 import type { DistrictInfo } from '@/lib/use-districts'
@@ -107,14 +108,14 @@ export function BangladeshMap({ geo, districts, counts, selectedId, onSelect }: 
 
       {hover && (
         <div
-          className="pointer-events-none absolute z-10 w-max max-w-[12rem] rounded-lg border bg-popover px-3 py-2 text-sm text-popover-foreground shadow-md"
+          className="pointer-events-none absolute z-10 w-max max-w-[12rem] rounded-lg bg-popover px-3 py-2 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10"
           style={{ left: Math.max(0, Math.min(hover.x + 12, hover.width - 150)), top: hover.y + 12 }}
         >
           <p className="text-xs text-muted-foreground">{names.get(hover.key) ?? hover.key}</p>
           <p>
             {hoverValue > 0 ? (
               <>
-                <span className="font-semibold">{hoverValue.toLocaleString('en-US')}</span>{' '}
+                <span className="font-semibold">{formatCount(hoverValue)}</span>{' '}
                 <span className="text-muted-foreground">{hoverValue === 1 ? 'case' : 'cases'}</span>
               </>
             ) : (

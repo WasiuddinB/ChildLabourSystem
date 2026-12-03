@@ -3,6 +3,7 @@
 import { useId, useState } from 'react'
 import { ShowAllToggle } from '@/components/charts/show-all-toggle'
 import { NOT_RECORDED } from '@/lib/aggregate'
+import { formatCount } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
 type Row = { name: string; value: number; id?: string }
@@ -50,7 +51,7 @@ export function RankedBarList({ data, noun, onSelect, selectedId }: Props) {
                     backgroundColor: d.name === NOT_RECORDED ? 'var(--viz-unknown)' : 'var(--viz-1)',
                   }}
                 />
-                <span className="text-xs font-semibold">{d.value.toLocaleString('en-US')}</span>
+                <span className="text-xs font-semibold tabular-nums">{formatCount(d.value)}</span>
               </div>
             </>
           )

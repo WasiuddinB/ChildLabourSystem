@@ -179,6 +179,16 @@
   --viz-none: #303030;
 }
 
+/*
+  The one look for a boxed surface: summary tiles, case cards, empty and error states, the table
+  frame, the details box. Same radius and outline as <Card>, so a card and a tile read as one
+  family. Frames drawn inside a panel (the chart table, the heat map) stay rounded-md border,
+  because an inner corner is smaller than the one around it.
+*/
+@utility panel {
+  @apply rounded-xl bg-card ring-1 ring-foreground/10;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

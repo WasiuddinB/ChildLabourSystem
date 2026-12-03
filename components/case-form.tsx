@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ChildrenFields } from '@/components/children-fields'
 import { SelectField, TextAreaField, TextField } from '@/components/form-fields'
-import { CaseNotFound, ErrorMessage, Loading } from '@/components/status-message'
+import { CaseNotFound, ErrorMessage, LoadError, Loading } from '@/components/status-message'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
@@ -24,6 +24,7 @@ import { saveCase, SaveError } from '@/lib/save-case'
 import { createClient } from '@/lib/supabase/client'
 import { useCase } from '@/lib/use-case'
 import { useLookups, type Lookups } from '@/lib/use-lookups'
+import { cn } from '@/lib/utils'
 
 const NO_ERRORS: FormErrors = { children: {} }
 const NO_CHILDREN: ChildValues[] = []
@@ -39,7 +40,7 @@ export function NewCaseForm() {
   const [formKey, setFormKey] = useState(0)
 
   if (lookups.status === 'loading') return <Loading what="form" />
-  if (lookups.status === 'error') return <ErrorMessage>Could not load the form: {lookups.message}</ErrorMessage>
+  if (lookups.status === 'error') return <LoadError>Could not load the form: {lookups.message}</LoadError>
 
   return (
     <CaseFormView
@@ -59,9 +60,9 @@ export function EditCaseForm({ id }: { id: string }) {
   const lookups = useLookups()
   const { state, invalidate } = useCase(id)
 
-  if (lookups.status === 'loading' || state.status === 'loading') return <Loading what="case" />
-  if (lookups.status === 'error') return <ErrorMessage>Could not load the form: {lookups.message}</ErrorMessage>
-  if (state.status === 'error') return <ErrorMessage>Could not load the case: {state.message}</ErrorMessage>
+  if (lookups.status === 'loading' || state.status === 'loading') return <Loading what="form" />
+  if (lookups.status === 'error') return <LoadError>Could not load the form: {lookups.message}</LoadError>
+  if (state.status === 'error') return <LoadError>Could not load the case: {state.message}</LoadError>
   if (state.status === 'notfound') return <CaseNotFound />
 
   const children = sortChildren(state.data.children)
@@ -380,7 +381,7 @@ function CaseFormView({
         <Button type="submit" disabled={saving} className="max-sm:flex-1">
           {saving ? 'Saving…' : 'Save case'}
         </Button>
-        <Link href={cancelHref} className={buttonVariants({ variant: 'outline' })}>
+        <Link href={cancelHref} className={cn(buttonVariants({ variant: 'outline' }))}>
           Cancel
         </Link>
       </div>

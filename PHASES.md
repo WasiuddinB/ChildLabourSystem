@@ -14,7 +14,7 @@ Source of truth for scope is [BUILD.md](BUILD.md). This file tracks progress.
 | 7b | Mobile: cases as cards, collapsible filters, detail children as cards, compact sticky nav | – | **Code done**, needs a check on a real phone |
 | 7c | Mobile: case form (paired fields, pinned save bar, focus never hidden under the bars) | – | **Code done**, needs a check on a real phone |
 | 7d | Mobile: dashboard (top-8 lists with "Show all", narrower heat-map first column, chart labels) | – | **Code done**, needs a check on a real phone |
-| 7e | Modern finish: radius/ring/type tokens, skeletons, one number formatter, empty states | – | Planned |
+| 7e | Modern finish: radius/ring/type tokens, skeletons, one number formatter, empty states | – | **Code done**, needs a check on a real phone and a desktop |
 
 ## Phase 7: mobile and a more modern feel
 
@@ -165,6 +165,65 @@ To check on a real phone: open the dashboard; tap "Show all 18 districts" under 
 is still shown and tapping it clears the filter; do the same under the heat map and the sub-sector
 list; swipe the heat map sideways; tap a bar, a map district and the line chart's points and check
 the tooltip is readable and not cut off at the screen edge.
+
+### 7e: what changed and what to check
+
+Changed (no data layer, auth, CSV or counting code touched):
+- **One number formatter** (`lib/format.ts`: `formatCount`, `formatBdt`, and `EMPTY_MARK` for the
+  "—" shown when a value is missing). It replaces the ten hard-coded `toLocaleString('en-US')`
+  calls, the count lines and the numbers inside the chart captions (years are never grouped).
+  You chose to keep **775,000**; if amounts should ever read 7,75,000, change `MONEY` in
+  `lib/format.ts` to `'en-IN'` and nothing else. The CSV export still writes raw numbers.
+- **One look for a boxed surface** (`panel` in `app/globals.css`: 14px corners, a 1px ring, no
+  border): summary tiles, case cards, a child's card on the case page, the "Original spreadsheet
+  text" box, the child boxes in the form, the cases table frame, and the empty/error boxes. They
+  match `<Card>` exactly. Because a ring sits outside the box where a border sat inside it, each of
+  these is 2px shorter than before. The chart and map tooltips use the same ring.
+- **Type**: every page title is the same `PageHeader`/`PageTitle` (slightly tighter letter spacing),
+  and numbers use tabular digits (summary tiles, the bars' values, the Children and Fine columns)
+  so columns line up. The scale is written down in `components/page-header.tsx`.
+- **Loading skeletons** instead of "Loading…" text, for the dashboard, the cases list, the case
+  page, the form and the map. Sized from the real screens, so the filter bar, count line, tiles
+  and first cards land where the real ones appear. A screen reader hears "Loading the dashboard…",
+  and the grey blocks do not pulse when the device asks for reduced motion.
+- **Empty, error and not-found states** share one component each: an icon, one sentence and the
+  obvious next step. A failed load now offers **Try again** (it reloads the page). The cases page
+  says "There are no cases yet" with an Add button when there are none at all, and "No cases match
+  these filters" with Clear filters when a filter finds nothing.
+- **Delete case** (the confirm button in the dialog) is solid red, so it cannot be mistaken for the
+  soft "Delete" that opened it.
+- **A styling bug, found on the way:** links drawn as outline buttons lost their border (a class
+  conflict that real `<Button>`s avoid). "Edit" on the case page and "Cancel" in the form were
+  affected, and so was the new "Back to cases" button. They now have the same hairline outline as
+  "Export to CSV".
+
+Not done, on purpose: theme colour for the browser bar, switching off the tap flash, labelling
+every point on the line chart, stacked totals, a password show/hide button, and dark mode (nothing
+switches it on, and I would skip it). Say if you want any of them.
+
+Measured on a built copy with made-up data (Chrome, touch emulation at 360/390/414px, and a mouse
+at 768/1024/1280px):
+- The words on all six pages are identical before and after, at four widths (24 page-and-width
+  pairs), so no number or label changed.
+- Add case and Change password: no element moved at any width. Elsewhere things shift by a few
+  pixels (up to 10) because of the ring. The cases table's columns re-flow by up to about 17px at
+  1280px, since digits are now tabular; page heights change by −2px (a row of boxes) to −40px (20
+  case cards on a phone).
+- Every boxed surface on every page has the same corner and ring. No sideways overflow at
+  360/390/414px on any of the six screens. No undersized target beyond the ones noted in 7a/7d.
+- Loading, a failed load and "Try again" (recovers), an empty database, a search with no match
+  (Clear filters restores all 83), and a missing case (Back to cases goes to /cases) were each
+  exercised against a fake server that can be slowed, broken or emptied. The new buttons are 44px
+  on touch.
+- At exactly 768 to 779px wide, the child table on the case page needs about 680px and has 673px.
+  That overflow was already there. Chrome used to hide its scrollbar until the window was resized
+  (I reproduced this on a bare test page); now that the loading skeleton makes the page tall from
+  the start, the scrollbar shows at once, 15px tall. iPad Safari does not draw such a bar.
+
+To check: open the dashboard and the cases list on a throttled connection (Chrome dev tools, "Slow
+4G") and watch the grey layout turn into the real one; turn on airplane mode, reload, and press
+Try again after switching it off; look at an outline "Edit" and "Cancel"; delete a test case and
+check the red button; and check the "Total fines" figure still reads as before.
 
 ## Phase 6: deploy and hand over
 

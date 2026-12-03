@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { NatureBadge, StatusBadge } from '@/components/case-badges'
 import { Button } from '@/components/ui/button'
 import type { CaseRow } from '@/lib/filters'
-import { formatFine } from '@/lib/format'
+import { formatCount, formatFine } from '@/lib/format'
 
 const PAGE_SIZE = 20
 
@@ -35,11 +35,11 @@ export function CaseCardList({ rows }: { rows: CaseRow[] }) {
           return (
             <li
               key={r.id ?? `sl-${r.sl_no}`}
-              className="relative space-y-2 rounded-lg border bg-card p-4 transition-colors has-[a:active]:bg-muted"
+              className="panel relative space-y-2 p-4 transition-colors has-[a:active]:bg-muted"
             >
               <p className="text-sm font-medium wrap-break-word">
                 {r.id ? (
-                  <Link href={`/cases/${r.id}`} className="after:absolute after:inset-0 after:rounded-lg">
+                  <Link href={`/cases/${r.id}`} className="after:absolute after:inset-0 after:rounded-xl">
                     {title}
                   </Link>
                 ) : (
@@ -55,7 +55,7 @@ export function CaseCardList({ rows }: { rows: CaseRow[] }) {
                 <StatusBadge status={r.status} />
               </div>
               <p className="text-xs text-muted-foreground">
-                {children} {children === 1 ? 'child' : 'children'}
+                {formatCount(children)} {children === 1 ? 'child' : 'children'}
                 {' · '}
                 Fine: {r.fine_amount !== null ? `BDT ${formatFine(r)}` : formatFine(r)}
               </p>
@@ -67,7 +67,7 @@ export function CaseCardList({ rows }: { rows: CaseRow[] }) {
       {remaining > 0 && (
         <div className="mt-4 space-y-2 text-center">
           <p className="text-xs text-muted-foreground">
-            {visible.length} of {rows.length} cases shown
+            {formatCount(visible.length)} of {formatCount(rows.length)} cases shown
           </p>
           <Button variant="outline" className="w-full" onClick={() => setShown((n) => n + PAGE_SIZE)}>
             Show {Math.min(PAGE_SIZE, remaining)} more

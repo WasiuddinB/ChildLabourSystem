@@ -3,7 +3,8 @@
 import Link from 'next/link'
 import { NatureBadge, StatusBadge } from '@/components/case-badges'
 import { DeleteCaseDialog } from '@/components/delete-case-dialog'
-import { CaseNotFound, ErrorMessage, Loading } from '@/components/status-message'
+import { PageTitle } from '@/components/page-header'
+import { CaseNotFound, LoadError, Loading } from '@/components/status-message'
 import { buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
@@ -15,15 +16,16 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { sortChildren } from '@/lib/case-form'
-import { formatDate, formatFine, labelText, phoneHref } from '@/lib/format'
+import { EMPTY_MARK, formatDate, formatFine, labelText, phoneHref } from '@/lib/format'
 import type { CaseFull } from '@/lib/case-query'
 import { useCase } from '@/lib/use-case'
+import { cn } from '@/lib/utils'
 
 function Detail({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="min-w-0">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="text-sm whitespace-pre-line wrap-break-word">{children || '—'}</dd>
+      <dd className="text-sm whitespace-pre-line wrap-break-word">{children || EMPTY_MARK}</dd>
     </div>
   )
 }
@@ -37,7 +39,7 @@ function ChildCards({ items }: { items: ChildRow[] }) {
       {items.map((ch, i) => {
         const tel = phoneHref(ch.guardian_phone)
         return (
-          <li key={ch.id} className="space-y-3 rounded-lg border p-4">
+          <li key={ch.id} className="panel space-y-3 p-4">
             <p className="text-sm font-medium wrap-break-word">{ch.name || `Child ${i + 1}`}</p>
             <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
               <Detail label="Age">{ch.age?.toString()}</Detail>
@@ -73,7 +75,7 @@ export function CaseDetail({ id }: { id: string }) {
   const { state } = useCase(id)
 
   if (state.status === 'loading') return <Loading what="case" />
-  if (state.status === 'error') return <ErrorMessage>Could not load the case: {state.message}</ErrorMessage>
+  if (state.status === 'error') return <LoadError>Could not load the case: {state.message}</LoadError>
   if (state.status === 'notfound') return <CaseNotFound />
 
   const c = state.data
@@ -91,7 +93,7 @@ export function CaseDetail({ id }: { id: string }) {
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
-          <h1 className="text-xl font-semibold wrap-break-word">{c.establishment || `Case ${c.sl_no ?? ''}`}</h1>
+          <PageTitle className="wrap-break-word">{c.establishment || `Case ${c.sl_no ?? ''}`}</PageTitle>
           <p className="text-sm text-muted-foreground">
             {[c.sl_no !== null && `SL ${c.sl_no}`, c.case_year, c.districts?.name].filter(Boolean).join(' · ')}
           </p>
@@ -101,7 +103,7 @@ export function CaseDetail({ id }: { id: string }) {
           </div>
         </div>
         <div className="flex gap-2">
-          <Link href={`/cases/${id}/edit`} className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+          <Link href={`/cases/${id}/edit`} className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}>
             Edit
           </Link>
           <DeleteCaseDialog caseId={id} childCount={children.length} />
@@ -168,14 +170,14 @@ export function CaseDetail({ id }: { id: string }) {
                   <TableBody>
                     {children.map((ch) => (
                       <TableRow key={ch.id}>
-                        <TableCell className="whitespace-normal">{ch.name ?? '—'}</TableCell>
-                        <TableCell>{ch.age ?? '—'}</TableCell>
+                        <TableCell className="whitespace-normal">{ch.name ?? EMPTY_MARK}</TableCell>
+                        <TableCell>{ch.age ?? EMPTY_MARK}</TableCell>
                         <TableCell>{labelText(ch.gender)}</TableCell>
-                        <TableCell className="min-w-40 whitespace-normal">{ch.address ?? '—'}</TableCell>
-                        <TableCell className="whitespace-normal">{ch.guardian_name ?? '—'}</TableCell>
+                        <TableCell className="min-w-40 whitespace-normal">{ch.address ?? EMPTY_MARK}</TableCell>
+                        <TableCell className="whitespace-normal">{ch.guardian_name ?? EMPTY_MARK}</TableCell>
                         <TableCell>{labelText(ch.guardian_relation)}</TableCell>
-                        <TableCell className="whitespace-normal">{ch.guardian_occupation ?? '—'}</TableCell>
-                        <TableCell>{ch.guardian_phone ?? '—'}</TableCell>
+                        <TableCell className="whitespace-normal">{ch.guardian_occupation ?? EMPTY_MARK}</TableCell>
+                        <TableCell>{ch.guardian_phone ?? EMPTY_MARK}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
@@ -187,7 +189,7 @@ export function CaseDetail({ id }: { id: string }) {
       </Card>
 
       {hasOriginalText && (
-        <details className="rounded-lg border p-4">
+        <details className="panel p-4">
           {/* On touch screens the padding is moved inside the summary so the whole row is a 44px target. */}
           <summary className="cursor-pointer text-sm font-medium pointer-coarse:-my-3 pointer-coarse:py-3">
             Original spreadsheet text
