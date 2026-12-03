@@ -47,10 +47,12 @@ export function ChildrenFields({ rows, errors, onChange, onAdd, onRemove }: Prop
               </Button>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {/* Phone: age and gender share a row, and so do relation and occupation; the rest are full width. */}
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               <TextField
                 id={id('name')}
                 label="Name"
+                className="max-sm:col-span-2"
                 value={c.name}
                 onChange={(v) => onChange(c.key, { name: v })}
               />
@@ -75,12 +77,14 @@ export function ChildrenFields({ rows, errors, onChange, onAdd, onRemove }: Prop
               <TextField
                 id={id('address')}
                 label="Address"
+                className="max-sm:col-span-2"
                 value={c.address}
                 onChange={(v) => onChange(c.key, { address: v })}
               />
               <TextField
                 id={id('guardian-name')}
                 label="Guardian name"
+                className="max-sm:col-span-2"
                 value={c.guardianName}
                 onChange={(v) => onChange(c.key, { guardianName: v })}
               />
@@ -93,13 +97,21 @@ export function ChildrenFields({ rows, errors, onChange, onAdd, onRemove }: Prop
               />
               <TextField
                 id={id('guardian-occupation')}
-                label="Guardian occupation"
+                // The full label does not fit beside "Relation" on a 360px phone and would wrap, pushing
+                // its input out of line. The short word is enough there (it sits under "Guardian name").
+                label={
+                  <>
+                    <span className="sm:hidden">Occupation</span>
+                    <span className="max-sm:hidden">Guardian occupation</span>
+                  </>
+                }
                 value={c.guardianOccupation}
                 onChange={(v) => onChange(c.key, { guardianOccupation: v })}
               />
               <TextField
                 id={id('guardian-phone')}
                 label="Guardian phone"
+                className="max-sm:col-span-2"
                 type="tel"
                 inputMode="tel"
                 value={c.guardianPhone}

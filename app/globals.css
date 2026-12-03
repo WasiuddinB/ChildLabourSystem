@@ -188,6 +188,9 @@
   }
   html {
     @apply font-sans;
+    /* The top bar is sticky, and on phones the case form has a sticky save bar. Scroll padding
+       stops a field you tab or tap into from landing underneath either of them. */
+    @apply scroll-pt-16 max-sm:scroll-pb-24;
   }
 
   /*

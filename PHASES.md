@@ -12,7 +12,7 @@ Source of truth for scope is [BUILD.md](BUILD.md). This file tracks progress.
 | 6 | Deploy, keepalive + backup workflows, restore test, `HANDOVER.md` | 11–13 | **Code done.** Everything below is yours to do, in order |
 | 7a | Mobile: 44px touch targets, link focus rings, age-chart label, "children" plural | – | **Code done**, needs a check on a real phone |
 | 7b | Mobile: cases as cards, collapsible filters, detail children as cards, compact sticky nav | – | **Code done**, needs a check on a real phone |
-| 7c | Mobile: case form (paired fields, sticky save bar, safe-area) | – | Planned |
+| 7c | Mobile: case form (paired fields, pinned save bar, focus never hidden under the bars) | – | **Code done**, needs a check on a real phone |
 | 7d | Mobile: dashboard (top-8 lists with "Show all", narrower heat-map first column, chart labels) | – | Planned |
 | 7e | Modern finish: radius/ring/type tokens, skeletons, one number formatter, empty states | – | Planned |
 
@@ -83,6 +83,46 @@ before (bar 49px on a mouse).
 To check on a real phone: scroll the cases list and tap a card; open and close Filters and pick a
 district; open the account menu and sign out; on a case with children, tap a phone number (it
 should offer to call); on the dashboard, try to drag the page sideways (it should not move).
+
+### 7c: what changed and what to check on a phone
+
+Changed (`components/case-form.tsx`, `components/children-fields.tsx`, `components/form-fields.tsx`,
+`app/globals.css`); nothing in how the form validates or saves:
+- **Paired fields, phones only.** Case year and case number share a row, and so do nature and
+  status. In each child, age and gender share a row, and so do relation and occupation. Everything
+  else (district, court, names, sectors, dates, fine, notes) is full width, because those hold long
+  text. The add-case form is 141px shorter (1973 → 1832px), and a case with three children is 597px
+  shorter (3969 → 3372px).
+- **Save bar pinned to the bottom of the screen on phones**: Save case (fills the row) and Cancel,
+  both 44px tall, on a frosted bar. It sits in place under the last field when you reach the end,
+  so it never covers anything. From 640px up it is the plain row it was.
+- **"Guardian occupation" reads "Occupation" on phones.** The full label did not fit beside
+  "Relation" at 360px and pushed its box out of line. From 640px up it is unchanged.
+- **A field you tab or tap into no longer lands under the top bar or the save bar.** This also fixes
+  something 7b introduced: the sticky top bar could hide a focused field on every screen. It is two
+  lines in `globals.css` (scroll padding). Checked by putting a field half under each bar and
+  focusing it: without the padding it stayed hidden, with it the page scrolls it clear.
+
+Not done, on purpose: `viewport-fit=cover` (the "safe-area" item in the plan). Safari and Chrome
+already keep the page, and so the pinned bar, above the iPhone home indicator and out from under the
+notch. Switching it on would let the page run underneath those and would then need side padding
+everywhere, and I cannot test an iPhone here. If the bar turns out to sit too low on your phone,
+that is the thing to revisit.
+
+Measured on a built copy with made-up data, in Chrome with touch emulation at 360/390/414px:
+paired fields side by side with equal widths and aligned boxes (125–169px wide), no horizontal
+overflow, no control under 44px, no input under 16px that can be focused, the bar 69px tall and
+pinned at the bottom (and in place at the end of the page), the validation message clear of both
+bars after a failed Save, and 14 presses of Tab through the form with nothing hidden. At 640, 768,
+1024 and 1280px the position and size of every element on the add and edit pages is identical to
+before (221 and 316 elements compared; the edit page just has two extra label spans per child).
+The fake server cannot store data, so an actual save was not exercised; that code is untouched.
+
+To check on a real phone: open Add case and scroll the whole form (the bar should stay put and not
+sit too low or too high); open the district dropdown and the date pickers; tap into the last field
+with the keyboard up (the bar will be hidden behind the keyboard, which is normal); add two children
+and check the paired boxes line up; press Save with nothing filled in and check the message is
+visible. Then make a real save of a test case and delete it.
 
 ## Phase 6: deploy and hand over
 

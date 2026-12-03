@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils'
 
 type ShellProps = {
   id: string
-  label: string
+  label: React.ReactNode
   required?: boolean
   error?: string
   hint?: string

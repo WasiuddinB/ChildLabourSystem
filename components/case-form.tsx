@@ -188,10 +188,14 @@ function CaseFormView({
         <CardHeader>
           <CardTitle>Case</CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
+        {/* Two columns at every width. On a phone only the short fields share a row (year and case
+            number, nature and status); the rest take both columns. From 640px up it is the same
+            two-column form as before. */}
+        <CardContent className="grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-x-4">
           <SelectField
             id="district"
             label="District"
+            className="max-sm:col-span-2"
             required
             placeholder="Select district"
             value={values.districtId}
@@ -202,6 +206,7 @@ function CaseFormView({
           <SelectField
             id="court"
             label="Court"
+            className="max-sm:col-span-2"
             required
             placeholder="Select court"
             value={values.courtId}
@@ -230,25 +235,28 @@ function CaseFormView({
           <TextField
             id="complainant"
             label="Complainant"
+            className="max-sm:col-span-2"
             value={values.complainant}
             onChange={(v) => set('complainant', v)}
           />
           <TextField
             id="accused"
             label="Accused"
+            className="max-sm:col-span-2"
             value={values.accused}
             onChange={(v) => set('accused', v)}
           />
           <TextField
             id="establishment"
             label="Establishment"
-            className="sm:col-span-2"
+            className="col-span-2"
             value={values.establishment}
             onChange={(v) => set('establishment', v)}
           />
           <SelectField
             id="sector"
             label="Sector"
+            className="max-sm:col-span-2"
             value={values.sectorId}
             options={[
               { value: NONE, label: 'Unknown' },
@@ -260,6 +268,7 @@ function CaseFormView({
           <SelectField
             id="sub-sector"
             label="Sub-sector"
+            className="max-sm:col-span-2"
             value={values.subSectorId}
             options={subSectorOptions}
             disabled={values.sectorId === NONE && values.subSectorId === NONE}
@@ -269,6 +278,7 @@ function CaseFormView({
           <TextField
             id="date-of-notice"
             label="Date of notice"
+            className="max-sm:col-span-2"
             type="date"
             value={values.dateOfNotice}
             onChange={(v) => set('dateOfNotice', v)}
@@ -290,11 +300,12 @@ function CaseFormView({
           <TextField
             id="disposal-date"
             label="Disposal date"
+            className="max-sm:col-span-2"
             type="date"
             value={values.disposalDate}
             onChange={(v) => set('disposalDate', v)}
           />
-          <div className="space-y-2">
+          <div className="space-y-2 max-sm:col-span-2">
             <TextField
               id="fine"
               label="Fine amount (BDT)"
@@ -326,14 +337,14 @@ function CaseFormView({
           <TextAreaField
             id="outcome-note"
             label="Outcome note"
-            className="sm:col-span-2"
+            className="col-span-2"
             value={values.outcomeNote}
             onChange={(v) => set('outcomeNote', v)}
           />
           <TextAreaField
             id="rehab-note"
             label="Rehabilitation note"
-            className="sm:col-span-2"
+            className="col-span-2"
             value={values.rehabNote}
             onChange={(v) => set('rehabNote', v)}
           />
@@ -363,8 +374,10 @@ function CaseFormView({
         </div>
       )}
 
-      <div className="flex items-center gap-3">
-        <Button type="submit" disabled={saving}>
+      {/* On a phone the buttons stay pinned to the bottom of the screen while you scroll the long form
+          (edge to edge, hence the -mx-4 that cancels the page padding). From 640px up it is a plain row. */}
+      <div className="flex items-center gap-3 max-sm:sticky max-sm:bottom-0 max-sm:z-30 max-sm:-mx-4 max-sm:border-t max-sm:bg-card/90 max-sm:px-4 max-sm:py-3 max-sm:backdrop-blur">
+        <Button type="submit" disabled={saving} className="max-sm:flex-1">
           {saving ? 'Saving…' : 'Save case'}
         </Button>
         <Link href={cancelHref} className={buttonVariants({ variant: 'outline' })}>
