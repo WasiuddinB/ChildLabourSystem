@@ -13,7 +13,8 @@ export const NOT_RECORDED = 'Not recorded'
 
 // ---------- helpers ----------
 
-const plural = (n: number, word: string) => `${n.toLocaleString('en-US')} ${word}${n === 1 ? '' : 's'}`
+const plural = (n: number, word: string) =>
+  `${n.toLocaleString('en-US')} ${n === 1 ? word : word === 'child' ? 'children' : `${word}s`}`
 export const pct = (part: number, whole: number) => `${((part / whole) * 100).toFixed(1)}%`
 const allCases = (n: number) => (n === 1 ? 'The only case is' : `All ${n.toLocaleString('en-US')} cases are`)
 
@@ -163,7 +164,7 @@ export const AGE_GROUPS = [
   { key: 'under_12', label: 'Under 12' },
   { key: '12_14', label: '12–14' },
   { key: '15_17', label: '15–17' },
-  { key: '18_plus', label: '18 and over' },
+  { key: '18_plus', label: '18+' }, // short on purpose: "18 and over" is too wide for a 5-column chart at 360px
   { key: 'unknown', label: 'Unknown' },
 ] as const
 

@@ -189,4 +189,27 @@
   html {
     @apply font-sans;
   }
+
+  /*
+    Plain text links (nav, table rows, back links) and the "Original spreadsheet text"
+    row get a clear keyboard focus ring. Buttons, inputs and links styled as buttons
+    carry their own ring (focus-visible:ring-*), so those are left alone.
+  */
+  a:focus-visible:not([class*='focus-visible:ring']),
+  summary:focus-visible {
+    @apply rounded-sm outline-2 outline-offset-2 outline-foreground/60;
+  }
+
+  /* Taps act at once and a double tap never zooms the page (pinch zoom still works). */
+  a,
+  button,
+  summary,
+  label,
+  input,
+  select,
+  textarea,
+  [role='button'],
+  [role='tab'] {
+    touch-action: manipulation;
+  }
 }

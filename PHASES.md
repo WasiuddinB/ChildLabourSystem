@@ -10,6 +10,39 @@ Source of truth for scope is [BUILD.md](BUILD.md). This file tracks progress.
 | 4 | `lib/aggregate.ts`, summary cards, charts 1–5 (with captions and table views) | 7–8 | **Done, verified** |
 | 5 | District map + clickable ranked list, heat map (chart 6), polish (empty states, mobile) | 9–10 | **Done, verified** |
 | 6 | Deploy, keepalive + backup workflows, restore test, `HANDOVER.md` | 11–13 | **Code done.** Everything below is yours to do, in order |
+| 7a | Mobile: 44px touch targets, link focus rings, age-chart label, "children" plural | – | **Code done**, needs a check on a real phone |
+| 7b | Mobile: cases as cards, collapsible filters, detail children as cards, compact sticky nav | – | Next |
+| 7c | Mobile: case form (paired fields, sticky save bar, safe-area) | – | Planned |
+| 7d | Mobile: dashboard (top-8 lists with "Show all", narrower heat-map first column, chart labels) | – | Planned |
+| 7e | Modern finish: radius/ring/type tokens, skeletons, one number formatter, empty states | – | Planned |
+
+## Phase 7: mobile and a more modern feel
+
+The design stays as it is: same colours, same desktop layout, same information. Changes that
+only apply to touch screens use Tailwind's `pointer-coarse:` variant, so a mouse and trackpad
+see exactly what they saw before (checked: inputs 32px, small buttons 28px, nav 49px on desktop).
+
+**Off limits throughout:** the data layer (`use-*` hooks, `lib/filters.ts`, `lib/case-query.ts`,
+`lib/save-case.ts`), `proxy.ts` and `lib/supabase/*`, `db/`, and the CSV export (`exportCsv` and
+`exportColumns` in `components/cases-table.tsx`). Display-only helpers in `lib/format.ts` and the
+caption/label strings in `lib/aggregate.ts` may change; the counting functions may not.
+
+### 7a: what changed and what to check on a phone
+
+Changed: `components/ui/{button,input,select,tabs,dialog}.tsx` (controls grow to 44px on touch;
+the Chart/Table tabs keep their look but get a taller invisible hit area), the back link, the
+"Original spreadsheet text" row and the "Fine amount unknown" row, `app/globals.css` (a visible
+focus ring on plain links, `touch-action: manipulation`), the age band label "18 and over" →
+"18+" (it was dropped from the chart at 360px), and "5 childs" → "5 children".
+
+Measured on a built copy with made-up data, at 360/390/414px: undersized targets fell on every
+screen (login 3 → 0; add/edit/detail/account down to just the four nav links); no horizontal
+overflow anywhere. Still undersized on purpose, fixed in later phases: the nav links (7b), the
+cases table links (7b), the map's small districts (the ranked list beside it is the touch path).
+
+To check on a real phone: tap every button and dropdown in the add-case form, open a dropdown,
+open the delete dialog, and look at the age chart. One known side effect until 7b: the header is
+about 12px taller on phones, because Sign out is now 44px high.
 
 ## Phase 6: deploy and hand over
 

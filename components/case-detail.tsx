@@ -40,7 +40,10 @@ export function CaseDetail({ id }: { id: string }) {
 
   return (
     <div className="space-y-6">
-      <Link href="/cases" className="text-sm text-muted-foreground hover:text-foreground">
+      <Link
+        href="/cases"
+        className="text-sm text-muted-foreground hover:text-foreground pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
+      >
         ← Back to cases
       </Link>
 
@@ -137,7 +140,10 @@ export function CaseDetail({ id }: { id: string }) {
 
       {hasOriginalText && (
         <details className="rounded-lg border p-4">
-          <summary className="cursor-pointer text-sm font-medium">Original spreadsheet text</summary>
+          {/* On touch screens the padding is moved inside the summary so the whole row is a 44px target. */}
+          <summary className="cursor-pointer text-sm font-medium pointer-coarse:-my-3 pointer-coarse:py-3">
+            Original spreadsheet text
+          </summary>
           <p className="mt-2 text-xs text-muted-foreground">
             Exactly as it appeared in the spreadsheet, before it was split into fields. Use it to check
             anything that looks wrong above.

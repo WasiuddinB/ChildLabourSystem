@@ -307,10 +307,10 @@ function CaseFormView({
               error={errors.fineAmount}
               onChange={(v) => set('fineAmount', v)}
             />
-            <label className="flex items-center gap-2 text-sm">
+            <label className="flex items-center gap-2 text-sm pointer-coarse:min-h-11">
               <input
                 type="checkbox"
-                className="size-4 accent-primary"
+                className="size-4 accent-primary pointer-coarse:size-5"
                 checked={values.fineUnknown}
                 onChange={(e) =>
                   setValues((cur) => ({
