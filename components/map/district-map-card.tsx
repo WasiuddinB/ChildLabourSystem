@@ -79,6 +79,7 @@ export function DistrictMapCard({ cases, caption, selectedId, onSelect, classNam
         )}
 
         <RankedBarList
+          noun="districts"
           data={rows.map((r) => ({ name: r.name, value: r.value, id: String(r.districtId) }))}
           selectedId={selectedId}
           onSelect={onSelect}
@@ -94,7 +95,14 @@ export function DistrictMapCard({ cases, caption, selectedId, onSelect, classNam
 
       <p className="text-xs text-muted-foreground">
         Boundaries: Bangladesh Bureau of Statistics and OCHA, via{' '}
-        <a href="https://www.geoboundaries.org/" target="_blank" rel="noreferrer" className="underline underline-offset-2">
+        <a
+          href="https://www.geoboundaries.org/"
+          target="_blank"
+          rel="noreferrer"
+          // On touch the padding and an equal negative margin give a 44px target without moving the text
+          // (16px line + 2 x 14px padding).
+          className="underline underline-offset-2 pointer-coarse:-my-3.5 pointer-coarse:inline-block pointer-coarse:py-3.5"
+        >
           geoBoundaries
         </a>{' '}
         (CC BY 3.0 IGO).

@@ -59,8 +59,9 @@ export function ChartCard<T>({ title, caption, legend, columns, rows, className,
       <Tabs defaultValue="chart" className="gap-4">
         <CardHeader>
           <CardTitle>{title}</CardTitle>
-          <CardDescription>{caption}</CardDescription>
-          <CardAction>
+          {/* On a phone the caption runs the full width under the title, and the tabs stay beside the title. */}
+          <CardDescription className="max-sm:col-span-2">{caption}</CardDescription>
+          <CardAction className="max-sm:row-span-1 max-sm:row-start-1">
             <TabsList>
               <TabsTrigger value="chart">Chart</TabsTrigger>
               <TabsTrigger value="table">Table</TabsTrigger>

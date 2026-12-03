@@ -160,7 +160,7 @@ export function Dashboard() {
             ]}
             rows={data.subSectors}
           >
-            <RankedBarList data={data.subSectors} />
+            <RankedBarList data={data.subSectors} noun="sub-sectors" />
           </ChartCard>
 
           <ChartCard

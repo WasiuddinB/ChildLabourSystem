@@ -9,6 +9,11 @@ const tick = { fill: 'var(--viz-text)', fontSize: 12 }
 // Chart 1: one series, so one color and no legend (the card title names it).
 export function CasesPerYearChart({ data }: { data: YearPoint[] }) {
   const last = data.length - 1
+  // The last point is labelled above it, but when the line drops into that point it would run
+  // straight through the number. Then the number goes below the point instead (unless the point
+  // is already close to the bottom axis, where there is no room).
+  const peak = Math.max(1, ...data.map((d) => d.cases))
+  const labelBelow = last > 0 && data[last - 1].cases > data[last].cases && data[last].cases >= peak * 0.2
 
   return (
     <ResponsiveContainer width="100%" height={260}>
@@ -39,7 +44,7 @@ export function CasesPerYearChart({ data }: { data: YearPoint[] }) {
               index === last ? (
                 <text
                   x={Number(x)}
-                  y={Number(y) - 12}
+                  y={Number(y) + (labelBelow ? 22 : -12)}
                   textAnchor="middle"
                   fontSize={12}
                   fontWeight={600}

@@ -13,7 +13,7 @@ Source of truth for scope is [BUILD.md](BUILD.md). This file tracks progress.
 | 7a | Mobile: 44px touch targets, link focus rings, age-chart label, "children" plural | – | **Code done**, needs a check on a real phone |
 | 7b | Mobile: cases as cards, collapsible filters, detail children as cards, compact sticky nav | – | **Code done**, needs a check on a real phone |
 | 7c | Mobile: case form (paired fields, pinned save bar, focus never hidden under the bars) | – | **Code done**, needs a check on a real phone |
-| 7d | Mobile: dashboard (top-8 lists with "Show all", narrower heat-map first column, chart labels) | – | Planned |
+| 7d | Mobile: dashboard (top-8 lists with "Show all", narrower heat-map first column, chart labels) | – | **Code done**, needs a check on a real phone |
 | 7e | Modern finish: radius/ring/type tokens, skeletons, one number formatter, empty states | – | Planned |
 
 ## Phase 7: mobile and a more modern feel
@@ -123,6 +123,48 @@ sit too low or too high); open the district dropdown and the date pickers; tap i
 with the keyboard up (the bar will be hidden behind the keyboard, which is normal); add two children
 and check the paired boxes line up; press Save with nothing filled in and check the message is
 visible. Then make a real save of a test case and delete it.
+
+### 7d: what changed and what to check on a phone
+
+Changed (`components/charts/ranked-bar-list.tsx`, `district-sector-heatmap.tsx`, `chart-card.tsx`,
+`cases-per-year-chart.tsx`, new `show-all-toggle.tsx`, plus one prop in `dashboard.tsx` and
+`map/district-map-card.tsx`); no counting or filtering code was touched:
+- **Long lists show their top 8 on phones, with a "Show all N districts" button** (and "Show top 8"
+  to fold it again). This is the district list, the sub-sector list and the district-by-sector heat
+  map. The two district views fold and unfold separately. Page height at 390px drops from 5037 to
+  4123px (360px: 5131 → 4157; 414px: 5006 → 4112). From 640px up nothing is cut and the button is
+  not drawn.
+- **The district you picked never disappears from the list.** If you pick a district ranked below
+  8th (from the map or the expanded list) and then fold the list, that row stays visible so you can
+  tap it again to clear the filter. The heat map follows the district filter as before.
+- **Heat-map first column is 96px on phones instead of 144px**, so at 390 and 414px three sector
+  columns fit on screen at once instead of two (at 360px it is still two, with more of the third
+  showing). The sideways scroll is unchanged.
+- **Chart captions run the full width under the title on phones**, with the Chart/Table tabs beside
+  the title, instead of being squeezed into the column left of the tabs (4 lines → 2).
+- **The geoBoundaries credit link is a 44px target on touch** (it was 40px).
+- **Cases-per-year: the last point's number moves below the dot when the line is falling into it.**
+  The line used to run through the "10". This applies at every width, not only on phones, so it is
+  the one visible desktop change in this phase (the label is 34px lower; nothing else moves).
+
+Measured on a built copy with made-up data, in Chrome with touch emulation at 360/390/414px: no
+horizontal overflow, all five x-axis years present with no overlaps, the three toggle buttons 44px
+tall, folding and unfolding both lists and the heat map, picking a rank-18 district from the
+expanded list and folding with it picked (9 rows, picked row visible), and un-picking (back to 8).
+At 640, 768, 1024 and 1280px every element's position and size on the dashboard is identical to
+before (about 980 elements compared per width), apart from the moved label above and three wrapper `div`s that are
+exactly the size of what they wrap; page heights are identical.
+
+Not changed, on purpose: the map's smallest districts are still under 44px to tap (the ranked list
+beside the map is the touch path, as noted in 7a). The Chart/Table tab buttons are 33px tall but
+have an invisible hit area that makes them 49px (from 7a). Whether the map and chart tap-tooltips
+feel right needs a real phone.
+
+To check on a real phone: open the dashboard; tap "Show all 18 districts" under the map list, then
+"Show top 8"; tap a district low in the expanded list, fold the list and check the picked district
+is still shown and tapping it clears the filter; do the same under the heat map and the sub-sector
+list; swipe the heat map sideways; tap a bar, a map district and the line chart's points and check
+the tooltip is readable and not cut off at the screen edge.
 
 ## Phase 6: deploy and hand over
 
