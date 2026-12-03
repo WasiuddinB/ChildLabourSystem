@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
+import { CaseCardList } from '@/components/case-card-list'
 import { NatureBadge, StatusBadge } from '@/components/case-badges'
 import { FilterBar } from '@/components/filter-bar'
 import { Button } from '@/components/ui/button'
@@ -80,12 +81,15 @@ export function CasesTable() {
         </Button>
       </div>
 
+      {/* Below 768px the cases are cards, because ten columns do not fit a phone; from 768px up, the table. */}
+      {filtered.length > 0 && <CaseCardList rows={filtered} />}
+
       {filtered.length === 0 ? (
         <div className="rounded-lg border p-8 text-center text-sm text-muted-foreground">
           No cases match these filters.
         </div>
       ) : (
-        <div className="rounded-lg border">
+        <div className="hidden rounded-lg border md:block">
           <Table>
             <TableHeader>
               <TableRow>

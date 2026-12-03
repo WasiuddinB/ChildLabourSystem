@@ -1,6 +1,8 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useId, useMemo, useState } from 'react'
+import { ChevronDownIcon } from 'lucide-react'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -31,10 +33,19 @@ type Props = {
   showSearch?: boolean
 }
 
+// The six dropdowns. The search box is always on screen, so it is not part of the count.
+const DROPDOWN_KEYS = ['yearFrom', 'yearTo', 'district', 'sector', 'nature', 'status'] as const
+
 export function FilterBar({ rows, filters, onChange, showSearch = false }: Props) {
   const options = useMemo(() => buildOptions(rows), [rows])
   const years = options.years.map((y) => ({ value: y, label: y }))
   const set = (patch: Partial<Filters>) => onChange({ ...filters, ...patch })
+
+  // Phones only: the six dropdowns fold away behind one button, so the list or the
+  // charts start near the top of the screen. Folding only hides them; nothing resets.
+  const [open, setOpen] = useState(false)
+  const fieldsId = useId()
+  const setCount = DROPDOWN_KEYS.filter((k) => filters[k] !== emptyFilters[k]).length
 
   return (
     <div className="space-y-3">
@@ -51,7 +62,28 @@ export function FilterBar({ rows, filters, onChange, showSearch = false }: Props
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <div className="flex gap-2 sm:hidden">
+        <Button
+          variant="outline"
+          className="flex-1 justify-between"
+          aria-expanded={open}
+          aria-controls={fieldsId}
+          onClick={() => setOpen((o) => !o)}
+        >
+          <span>Filters{setCount > 0 ? ` (${setCount})` : ''}</span>
+          <ChevronDownIcon className={cn('transition-transform', open && 'rotate-180')} />
+        </Button>
+        {hasActiveFilters(filters) && (
+          <Button variant="ghost" onClick={() => onChange(emptyFilters)}>
+            Clear
+          </Button>
+        )}
+      </div>
+
+      <div
+        id={fieldsId}
+        className={cn('grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6', !open && 'max-sm:hidden')}
+      >
         <Field
           id="year-from"
           label="Year from"
@@ -103,7 +135,7 @@ export function FilterBar({ rows, filters, onChange, showSearch = false }: Props
       </div>
 
       {hasActiveFilters(filters) && (
-        <Button variant="ghost" size="sm" onClick={() => onChange(emptyFilters)}>
+        <Button className="max-sm:hidden" variant="ghost" size="sm" onClick={() => onChange(emptyFilters)}>
           Clear filters
         </Button>
       )}

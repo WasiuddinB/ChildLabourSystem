@@ -7,7 +7,8 @@ import { Nav } from '@/components/nav'
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <Suspense fallback={<div className="h-[49px] border-b bg-card" />}>
+      {/* Same height as the real bar (49px with a mouse, 53px on touch), so nothing jumps when it appears. */}
+      <Suspense fallback={<div className="h-[49px] border-b bg-card pointer-coarse:h-[53px]" />}>
         <Nav />
       </Suspense>
       <main className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-6">

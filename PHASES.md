@@ -11,7 +11,7 @@ Source of truth for scope is [BUILD.md](BUILD.md). This file tracks progress.
 | 5 | District map + clickable ranked list, heat map (chart 6), polish (empty states, mobile) | 9–10 | **Done, verified** |
 | 6 | Deploy, keepalive + backup workflows, restore test, `HANDOVER.md` | 11–13 | **Code done.** Everything below is yours to do, in order |
 | 7a | Mobile: 44px touch targets, link focus rings, age-chart label, "children" plural | – | **Code done**, needs a check on a real phone |
-| 7b | Mobile: cases as cards, collapsible filters, detail children as cards, compact sticky nav | – | Next |
+| 7b | Mobile: cases as cards, collapsible filters, detail children as cards, compact sticky nav | – | **Code done**, needs a check on a real phone |
 | 7c | Mobile: case form (paired fields, sticky save bar, safe-area) | – | Planned |
 | 7d | Mobile: dashboard (top-8 lists with "Show all", narrower heat-map first column, chart labels) | – | Planned |
 | 7e | Modern finish: radius/ring/type tokens, skeletons, one number formatter, empty states | – | Planned |
@@ -36,13 +36,53 @@ focus ring on plain links, `touch-action: manipulation`), the age band label "18
 "18+" (it was dropped from the chart at 360px), and "5 childs" → "5 children".
 
 Measured on a built copy with made-up data, at 360/390/414px: undersized targets fell on every
-screen (login 3 → 0; add/edit/detail/account down to just the four nav links); no horizontal
-overflow anywhere. Still undersized on purpose, fixed in later phases: the nav links (7b), the
-cases table links (7b), the map's small districts (the ranked list beside it is the touch path).
+screen (login 3 → 0; add/edit/detail/account down to just the four nav links). Still undersized
+on purpose: the map's small districts (the ranked list beside it is the touch path), and, from 7b,
+the establishment links in the cases table on tablets (768px and up; phones get cards instead).
+
+Correction, found while checking 7b: I wrote here that there was no horizontal overflow anywhere.
+That was wrong for the dashboard, which could be dragged sideways by about 290px on a phone (my
+measuring script compared against the wrong width on that one page). Cause and fix are under 7b.
 
 To check on a real phone: tap every button and dropdown in the add-case form, open a dropdown,
-open the delete dialog, and look at the age chart. One known side effect until 7b: the header is
-about 12px taller on phones, because Sign out is now 44px high.
+open the delete dialog, and look at the age chart. The taller header this caused (two rows, about
+101px) is gone again in 7b.
+
+### 7b: what changed and what to check on a phone
+
+Changed:
+- **Cases list** (`components/case-card-list.tsx`, `components/cases-table.tsx`): below 768px each
+  case is a card (establishment, SL · year · district, sub-sector, nature and status badges,
+  children, fine). The whole card is one tap target. 20 cards at a time with "Show 20 more". From
+  768px up the table is exactly as before. The court is not on the cards (it is long, and the
+  detail page has it). The count line and **Export to CSV** still use every matching case, not the
+  cards on screen; the export code was not touched.
+- **Filters** (`components/filter-bar.tsx`), phones only: the six dropdowns fold behind one
+  "Filters (n)" button, with a "Clear" button beside it when anything is set. The search box stays
+  visible. Folding hides the dropdowns; it never resets them. Same on the dashboard.
+- **Case detail** (`components/case-detail.tsx`): below 768px each child is a small card; a
+  guardian phone that is a single number is a tap-to-call link (a field with two numbers or free
+  text stays plain text). Long unbroken words now wrap instead of pushing the page wide.
+- **Top bar** (`components/nav.tsx`, `components/ui/dropdown-menu.tsx`, `app/(app)/layout.tsx`):
+  one row, 53px on touch, 49px with a mouse (unchanged). The brand name is hidden on phones, and
+  Change password and Sign out move into an account menu (the person icon). The bar now **stays
+  at the top while you scroll, on every screen size**. Sign out still reloads the whole page.
+- **Dashboard sideways scroll** (`components/charts/district-sector-heatmap.tsx`, one word):
+  the heat map's hidden "0" labels were positioned relative to the page instead of the scrolling
+  table, so they stretched the whole page to 667px wide. The table's scroll box is now `relative`.
+
+Measured on a built copy with made-up data, in Chrome with touch emulation at 360/390/414px:
+header one row at 53px; no horizontal overflow on any screen; cards 20 then 40, and the filtered
+count and CSV agree (83 rows with 20 cards shown, 22 rows for a 22-case district with 20 cards
+shown); filters closed by default, open, pick a district, "Filters (1)", Clear; account menu opens,
+closes on Escape with focus back on the icon, Change password and Sign out both work; detail,
+account and cases pages have no target under 44px except the card links, whose tappable area is
+the whole card (checked at three points on a card). At 768 and 1280px: table, filters and bar as
+before (bar 49px on a mouse).
+
+To check on a real phone: scroll the cases list and tap a card; open and close Filters and pick a
+district; open the account menu and sign out; on a case with children, tap a phone number (it
+should offer to call); on the dashboard, try to drag the page sideways (it should not move).
 
 ## Phase 6: deploy and hand over
 

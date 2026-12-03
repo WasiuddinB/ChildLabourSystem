@@ -15,15 +15,57 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { sortChildren } from '@/lib/case-form'
-import { formatDate, formatFine, labelText } from '@/lib/format'
+import { formatDate, formatFine, labelText, phoneHref } from '@/lib/format'
+import type { CaseFull } from '@/lib/case-query'
 import { useCase } from '@/lib/use-case'
 
 function Detail({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="min-w-0">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="text-sm whitespace-pre-line">{children || '—'}</dd>
+      <dd className="text-sm whitespace-pre-line wrap-break-word">{children || '—'}</dd>
     </div>
+  )
+}
+
+type ChildRow = CaseFull['children'][number]
+
+// Phone layout for the children: each child is a small card instead of a table row.
+function ChildCards({ items }: { items: ChildRow[] }) {
+  return (
+    <ul className="space-y-3 md:hidden">
+      {items.map((ch, i) => {
+        const tel = phoneHref(ch.guardian_phone)
+        return (
+          <li key={ch.id} className="space-y-3 rounded-lg border p-4">
+            <p className="text-sm font-medium wrap-break-word">{ch.name || `Child ${i + 1}`}</p>
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
+              <Detail label="Age">{ch.age?.toString()}</Detail>
+              <Detail label="Gender">{ch.gender ? labelText(ch.gender) : null}</Detail>
+              <div className="col-span-2">
+                <Detail label="Address">{ch.address}</Detail>
+              </div>
+              <Detail label="Guardian">{ch.guardian_name}</Detail>
+              <Detail label="Relation">{ch.guardian_relation ? labelText(ch.guardian_relation) : null}</Detail>
+              <Detail label="Occupation">{ch.guardian_occupation}</Detail>
+              <Detail label="Phone">
+                {tel ? (
+                  <a
+                    href={tel}
+                    // On touch the padding and an equal negative margin make a 44px target without moving the text.
+                    className="underline underline-offset-4 pointer-coarse:-my-3 pointer-coarse:inline-block pointer-coarse:py-3"
+                  >
+                    {ch.guardian_phone}
+                  </a>
+                ) : (
+                  ch.guardian_phone
+                )}
+              </Detail>
+            </dl>
+          </li>
+        )
+      })}
+    </ul>
   )
 }
 
@@ -49,7 +91,7 @@ export function CaseDetail({ id }: { id: string }) {
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
-          <h1 className="text-xl font-semibold">{c.establishment || `Case ${c.sl_no ?? ''}`}</h1>
+          <h1 className="text-xl font-semibold wrap-break-word">{c.establishment || `Case ${c.sl_no ?? ''}`}</h1>
           <p className="text-sm text-muted-foreground">
             {[c.sl_no !== null && `SL ${c.sl_no}`, c.case_year, c.districts?.name].filter(Boolean).join(' · ')}
           </p>
@@ -106,34 +148,40 @@ export function CaseDetail({ id }: { id: string }) {
           {children.length === 0 ? (
             <p className="text-sm text-muted-foreground">No children recorded for this case.</p>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Age</TableHead>
-                  <TableHead>Gender</TableHead>
-                  <TableHead>Address</TableHead>
-                  <TableHead>Guardian</TableHead>
-                  <TableHead>Relation</TableHead>
-                  <TableHead>Occupation</TableHead>
-                  <TableHead>Phone</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {children.map((ch) => (
-                  <TableRow key={ch.id}>
-                    <TableCell className="whitespace-normal">{ch.name ?? '—'}</TableCell>
-                    <TableCell>{ch.age ?? '—'}</TableCell>
-                    <TableCell>{labelText(ch.gender)}</TableCell>
-                    <TableCell className="min-w-40 whitespace-normal">{ch.address ?? '—'}</TableCell>
-                    <TableCell className="whitespace-normal">{ch.guardian_name ?? '—'}</TableCell>
-                    <TableCell>{labelText(ch.guardian_relation)}</TableCell>
-                    <TableCell className="whitespace-normal">{ch.guardian_occupation ?? '—'}</TableCell>
-                    <TableCell>{ch.guardian_phone ?? '—'}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            <>
+              {/* Phones: one card per child. The eight-column table takes over from 768px. */}
+              <ChildCards items={children} />
+              <div className="hidden md:block">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Name</TableHead>
+                      <TableHead>Age</TableHead>
+                      <TableHead>Gender</TableHead>
+                      <TableHead>Address</TableHead>
+                      <TableHead>Guardian</TableHead>
+                      <TableHead>Relation</TableHead>
+                      <TableHead>Occupation</TableHead>
+                      <TableHead>Phone</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {children.map((ch) => (
+                      <TableRow key={ch.id}>
+                        <TableCell className="whitespace-normal">{ch.name ?? '—'}</TableCell>
+                        <TableCell>{ch.age ?? '—'}</TableCell>
+                        <TableCell>{labelText(ch.gender)}</TableCell>
+                        <TableCell className="min-w-40 whitespace-normal">{ch.address ?? '—'}</TableCell>
+                        <TableCell className="whitespace-normal">{ch.guardian_name ?? '—'}</TableCell>
+                        <TableCell>{labelText(ch.guardian_relation)}</TableCell>
+                        <TableCell className="whitespace-normal">{ch.guardian_occupation ?? '—'}</TableCell>
+                        <TableCell>{ch.guardian_phone ?? '—'}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </>
           )}
         </CardContent>
       </Card>

@@ -22,7 +22,9 @@ export function DistrictSectorHeatmap({ data }: { data: HeatMap }) {
 
       <p className="text-xs text-muted-foreground lg:hidden">Scroll sideways to see every sector.</p>
 
-      <div className="overflow-x-auto rounded-md border">
+      {/* relative: the screen-reader-only "0" spans are absolutely positioned. Without a positioned
+          parent they escape this scroll box and stretch the whole page sideways on a phone. */}
+      <div className="relative overflow-x-auto rounded-md border">
         {/* Fixed layout: every sector column gets the same width, whatever its header says. */}
         <table className="w-full min-w-[46rem] table-fixed border-collapse text-xs">
           <colgroup>
